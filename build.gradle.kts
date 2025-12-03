@@ -21,6 +21,7 @@ repositories {
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter") // Core
     implementation("org.springframework.boot:spring-boot-starter-web") // MVC, synchron
+    implementation("io.github.cdimascio:dotenv-java:3.2.0") // Dotenv
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
