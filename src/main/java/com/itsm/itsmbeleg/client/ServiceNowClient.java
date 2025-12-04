@@ -50,9 +50,6 @@ public class ServiceNowClient {
      */
     public IncidentDto getIncidentByNumber(String number) {
         // build url with query parameter incident number
-
-
-        // String url = incidentUrl + "?sysparm_query=number" + URLEncoder.encode("=" + number, StandardCharsets.UTF_8);
         String url = incidentUrl + "?sysparm_query=number=" + number;
 
         ServiceNowResponse response = executeGetRequest(url);
