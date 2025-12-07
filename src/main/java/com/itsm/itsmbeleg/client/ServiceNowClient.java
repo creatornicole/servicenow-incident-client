@@ -61,6 +61,14 @@ public class ServiceNowClient {
                 : null;
     }
 
+    /**
+     * Retrieves a list of incidents from ServiceNow that were created within the specified time range.
+     *
+     * @param start start timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
+     * @param end end timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
+     * @return a {@link List} of {@link IncidentDto} objects representing the incidents found;
+     *          returns an empty list if no incidents match the query.
+     */
     public List<IncidentDto> getRecentIncidents(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
