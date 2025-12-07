@@ -17,9 +17,14 @@ public class IncidentController {
         this.service = service;
     }
 
-    @GetMapping("/incident/{number}")
+    @GetMapping("/incidents/{number}")
     public IncidentDto getIncident(@PathVariable String number) {
         return service.getIncidentByNumber(number);
+    }
+
+    @GetMapping("incidents/recent")
+    public List<IncidentDto> getRecentIncidents() {
+        return service.getRecentIncidents();
     }
 
 
