@@ -41,4 +41,10 @@ public class IncidentService {
         int stateId = IncidentState.toId(state);
         return client.getIncidentsByState(stateId);
     }
+
+    public boolean deleteIncidentByNumber(String number) {
+        // ServiceNow API can only delete incidents by sys_id, not by incident number, so we must get it first
+        String sysId = client.getSysIdByIncidentNumber(number);
+        return client.deleteIncidentBySysId(sysId);
+    }
 }
