@@ -27,5 +27,11 @@ public class IncidentController {
         return service.getRecentIncidents();
     }
 
+    @GetMapping("/incidents/{state}")
+    public List<IncidentDto> getIncidentsByState(@PathVariable String state) {
+        return service.getIncidentsByState(state);
+    }
+
+
 
 }
