@@ -7,6 +7,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Arrays;
@@ -103,6 +104,37 @@ public class ServiceNowClient {
     }
 
     /**
+     * Deletes a ServiceNow incident identified by its sys_id.
+     *
+     * @param sysId unique sys_id of the incident to delete
+     * @return {@code true} if the incident was successfully deleted;
+     *          {@code false} if the incident was not found
+     */
+    public boolean deleteIncidentBySysId(String sysId) {
+        String url = this.incidentUrl + "/" + sysId;
+        return executeDeleteRequest(url);
+    }
+
+    /**
+     * Retrieves the sys_id of an incident by its number.
+     *
+     * @param number ServiceNow incident number (e.g., "INC0012345")
+     * @return sys_id of the incident
+     */
+    public String getSysIdByIncidentNumber(String number) {
+        String query = "number=" + number;
+        String url = this.incidentUrl + "?sysparm_query=" + query;
+
+        ServiceNowResponse response = executeGetRequest(url);
+
+        if (response == null || response.getResult() == null || response.getResult().length == 0) {
+            throw new IllegalArgumentException("Incident not found: " + number);
+        }
+
+        return response.getResult()[0].getSysId();
+    }
+
+    /**
      * Executes a GET request to the given ServiceNow API URL.
      *
      * @param url full URL including any query parameters.
@@ -123,6 +155,42 @@ public class ServiceNowClient {
         );
 
         return response.getBody();
+    }
+
+    /**
+     * Executes a DELETE request to the given ServiceNow API URL.
+     *
+     * @param url full URL including the sys_id
+     * @return {@code true} if the deletion was successful (HTTP 2xx);
+     *          {@code false} if the resource is not found (HTTP 404)
+     */
+    private boolean executeDeleteRequest(String url) {
+        HttpHeaders headers = createHeaders();
+
+        // Http entity with headers - no body needed for GET
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            // execute the API request and do not try to map it to a Java object (Void)
+            ResponseEntity<Void> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.DELETE,
+                    entity,
+                    Void.class
+            );
+            // 2xx status codes mean successful deletion
+            return response.getStatusCode().is2xxSuccessful();
+        } catch (HttpClientErrorException.NotFound e) {
+            return false;
+        } catch (HttpClientErrorException e) {
+            // other HTTP errors (403, 500, etc.)
+            throw new RuntimeException(
+                    "Error executing DELETE request: " + e.getStatusCode() + " " + e.getResponseBodyAsString(), e
+            );
+        } catch (Exception e) {
+            // any other exceptions
+            throw new RuntimeException("Unexpected error executing DELETE request: " + e.getMessage(), e);
+        }
     }
 
     /**

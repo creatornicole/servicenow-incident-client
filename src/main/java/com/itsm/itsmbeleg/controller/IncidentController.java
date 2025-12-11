@@ -2,9 +2,9 @@ package com.itsm.itsmbeleg.controller;
 
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.service.IncidentService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.apache.coyote.Response;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -32,6 +32,12 @@ public class IncidentController {
         return service.getIncidentsByState(state);
     }
 
+    @DeleteMapping("/incidents")
+    public ResponseEntity<String> deleteIncidentByNumber(@RequestParam("number") String number) {
+        boolean deleted = service.deleteIncidentByNumber(number);
 
-
+        return deleted
+                ? ResponseEntity.ok("Success: Incident " + number + " deleted successfully")
+                : ResponseEntity.status(404).body("Incident " + number + " not found" );
+    }
 }
