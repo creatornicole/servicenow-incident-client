@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Base64;
+import java.util.*;
 
 /**
  * Client for communicating with the ServiceNow REST API.
@@ -50,16 +50,35 @@ public class ServiceNowClient {
      */
     public IncidentDto getIncidentByNumber(String number) {
         // build url with query parameter incident number
-        String url = incidentUrl + "?sysparm_query=number=" + number;
+        String query = "number=" + number;
+        String url = this.incidentUrl + "?sysparm_query=" + query;
 
         ServiceNowResponse response = executeGetRequest(url);
 
-        // check if any results were returned
-        if (response != null && response.getResult().length > 0) {
-            return response.getResult()[0];
-        }
-        // incident not found, return null
-        return null;
+        // return the first incident if available, otherwise null
+        return response != null && response.getResult() != null
+                ? response.getResult()[0]
+                : null;
+    }
+
+    /**
+     * Retrieves a list of incidents from ServiceNow that were created within the specified time range.
+     *
+     * @param start start timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
+     * @param end end timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
+     * @return a {@link List} of {@link IncidentDto} objects representing the incidents found;
+     *          returns an empty list if no incidents match the query.
+     */
+    public List<IncidentDto> getRecentIncidents(String start, String end) {
+        // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
+        String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
+        String url = this.incidentUrl + "?sysparm_query=" + query;
+
+        ServiceNowResponse response = executeGetRequest(url);
+
+        return response != null && response.getResult() != null
+                ? Arrays.asList(response.getResult())
+                : Collections.emptyList(); // no incidents found, return empty list
     }
 
     /**

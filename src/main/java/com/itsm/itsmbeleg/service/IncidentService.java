@@ -4,6 +4,11 @@ import com.itsm.itsmbeleg.client.ServiceNowClient;
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
 @Service
 public class IncidentService {
 
@@ -15,5 +20,18 @@ public class IncidentService {
 
     public IncidentDto getIncidentByNumber(String number) {
         return client.getIncidentByNumber(number);
+    }
+
+    public List<IncidentDto> getRecentIncidents() {
+        // Requirement: get incidents from the previous day up to the current time
+        LocalDateTime nowDateTime = LocalDateTime.now();
+        LocalDateTime yesterdayDateTime = LocalDate.now().minusDays(1).atStartOfDay();
+
+        // convert to strings for correct format
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String now = nowDateTime.format(formatter);             // current time
+        String yesterday = yesterdayDateTime.format(formatter); // yesterday 00:00:00
+
+        return client.getRecentIncidents(yesterday, now);
     }
 }

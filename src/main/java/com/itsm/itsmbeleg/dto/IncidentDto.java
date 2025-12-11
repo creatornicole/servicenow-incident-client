@@ -40,6 +40,13 @@ public class IncidentDto {
     @JsonProperty("state")
     private String state;
 
+    /**
+     * Precise timestamp when a record is created and saved to the ServiceNow database (server-side creation time)
+     * Maps the JSON property "sys_created_on" to this Java field
+     */
+    @JsonProperty("sys_created_on")
+    private String sysCreatedOn;
+
     // ===== Getters and Setters =====
 
     public String getNumber() {
@@ -72,5 +79,13 @@ public class IncidentDto {
 
     public void setState(String state) {
         this.state = state;
+    }
+
+    public String getSysCreatedOn() {
+        return sysCreatedOn;
+    }
+
+    public void setSysCreatedOn(String sysCreatedOn) {
+        this.sysCreatedOn = sysCreatedOn;
     }
 }
