@@ -9,7 +9,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Client for communicating with the ServiceNow REST API.
@@ -72,6 +75,24 @@ public class ServiceNowClient {
     public List<IncidentDto> getRecentIncidents(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
+        String url = this.incidentUrl + "?sysparm_query=" + query;
+
+        ServiceNowResponse response = executeGetRequest(url);
+
+        return response != null && response.getResult() != null
+                ? Arrays.asList(response.getResult())
+                : Collections.emptyList(); // no incidents found, return empty list
+    }
+
+    /**
+     * Retrieves a list of incidents from ServiceNow filtered by their state.
+     *
+     * @param stateId numeric ID representing the incident state
+     * @return list of IncidentDto objects matching the given state;
+     *          an empty list if no incidents are found.
+     */
+    public List<IncidentDto> getIncidentsByState(int stateId) {
+        String query = "state=" + stateId;
         String url = this.incidentUrl + "?sysparm_query=" + query;
 
         ServiceNowResponse response = executeGetRequest(url);

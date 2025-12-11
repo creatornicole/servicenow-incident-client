@@ -2,6 +2,7 @@ package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.client.ServiceNowClient;
 import com.itsm.itsmbeleg.dto.IncidentDto;
+import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -33,5 +34,11 @@ public class IncidentService {
         String yesterday = yesterdayDateTime.format(formatter); // yesterday 00:00:00
 
         return client.getRecentIncidents(yesterday, now);
+    }
+
+    public List<IncidentDto> getIncidentsByState(String state) {
+        // convert state name into ServiceNow ID
+        int stateId = IncidentState.toId(state);
+        return client.getIncidentsByState(stateId);
     }
 }
