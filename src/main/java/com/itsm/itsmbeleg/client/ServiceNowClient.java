@@ -52,7 +52,7 @@ public class ServiceNowClient {
      * @param number unique incident number (e.g., "INC0012345")
      * @return corresponding IncidentDto if found; {@code null} if not found.
      */
-    public IncidentDto getIncidentByNumber(String number) {
+    public List<IncidentDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
         String query = "number=" + number;
         String url = this.incidentUrl + "?sysparm_query=" + query;
@@ -61,8 +61,8 @@ public class ServiceNowClient {
 
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
-                ? response.getResult()[0]
-                : null;
+                ? Arrays.asList(response.getResult())
+                : Collections.emptyList(); // no incidents found, return empty list
     }
 
     /**
@@ -73,7 +73,7 @@ public class ServiceNowClient {
      * @return a {@link List} of {@link IncidentDto} objects representing the incidents found;
      *          returns an empty list if no incidents match the query.
      */
-    public List<IncidentDto> getRecentIncidents(String start, String end) {
+    public List<IncidentDto> getIncidentsByDateRange(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
         String url = this.incidentUrl + "?sysparm_query=" + query;

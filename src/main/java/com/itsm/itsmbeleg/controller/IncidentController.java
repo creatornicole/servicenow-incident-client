@@ -3,12 +3,16 @@ package com.itsm.itsmbeleg.controller;
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.service.IncidentService;
 import org.apache.coyote.Response;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
+@RequestMapping("/incidents")
 public class IncidentController {
 
     private final IncidentService service;
@@ -17,22 +21,37 @@ public class IncidentController {
         this.service = service;
     }
 
-    @GetMapping("/incidents/{number}")
-    public IncidentDto getIncident(@PathVariable String number) {
-        return service.getIncidentByNumber(number);
+    @GetMapping
+    public List<IncidentDto> getIncidents(
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String number,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            LocalDateTime from,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            LocalDateTime to
+    ) {
+        if (number != null) {
+            return service.getIncidentByNumber(number);
+        }
+        if (state != null) {
+            return service.getIncidentsByState(state);
+        }
+        if (from != null || to != null) {
+            // Requirement: get incidents from the previous day up to the current time
+            LocalDateTime start =
+                    from != null ? from : LocalDate.now().minusDays(1).atStartOfDay();
+            LocalDateTime end =
+                    to != null ? to : LocalDateTime.now();
+
+            return service.getIncidentsByDateRange(start, end);
+        }
+
+        return service.getAllIncidents();
     }
 
-    @GetMapping("incidents/recent")
-    public List<IncidentDto> getRecentIncidents() {
-        return service.getRecentIncidents();
-    }
-
-    @GetMapping("/incidents/{state}")
-    public List<IncidentDto> getIncidentsByState(@PathVariable String state) {
-        return service.getIncidentsByState(state);
-    }
-
-    @DeleteMapping("/incidents")
+    @DeleteMapping
     public ResponseEntity<String> deleteIncidentByNumber(@RequestParam("number") String number) {
         boolean deleted = service.deleteIncidentByNumber(number);
 
