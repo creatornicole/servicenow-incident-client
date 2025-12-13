@@ -55,9 +55,8 @@ public class ServiceNowClient {
     public List<IncidentDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
         String query = "number=" + number;
-        String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowResponse response = executeGetRequest(query);
 
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
@@ -76,9 +75,8 @@ public class ServiceNowClient {
     public List<IncidentDto> getIncidentsByDateRange(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
-        String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowResponse response = executeGetRequest(query);
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
@@ -94,9 +92,8 @@ public class ServiceNowClient {
      */
     public List<IncidentDto> getIncidentsByState(int stateId) {
         String query = "state=" + stateId;
-        String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowResponse response = executeGetRequest(query);
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
@@ -137,10 +134,11 @@ public class ServiceNowClient {
     /**
      * Executes a GET request to the given ServiceNow API URL.
      *
-     * @param url full URL including any query parameters.
+     * @param query query parameters.
      * @return a {@link ServiceNowResponse} containing the results returned by the API.
      */
-    private ServiceNowResponse executeGetRequest(String url) {
+    private ServiceNowResponse executeGetRequest(String query) {
+        String url = this.incidentUrl + "?sysparm_query=" + query;
         HttpHeaders headers = createHeaders();
 
         // Http entity with headers - no body needed for GET
