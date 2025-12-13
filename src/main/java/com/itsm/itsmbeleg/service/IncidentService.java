@@ -32,8 +32,14 @@ public class IncidentService {
     }
 
     public List<IncidentDto> getIncidentsByState(String state) {
+        // check if given state exists
+        if (!IncidentState.isValid(state)) {
+            // state not valid -> throw exception
+            throw new IllegalArgumentException("Invalid state: " + state);
+        }
         // convert state name into ServiceNow ID
         int stateId = IncidentState.toId(state);
+
         return client.getIncidentsByState(stateId);
     }
 

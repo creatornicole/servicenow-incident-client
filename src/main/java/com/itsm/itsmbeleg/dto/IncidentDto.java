@@ -57,7 +57,6 @@ public class IncidentDto {
 
     // ===== Getters and Setters =====
 
-
     public String getSysId() {
         return sysId;
     }

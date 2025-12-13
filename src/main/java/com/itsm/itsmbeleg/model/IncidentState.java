@@ -57,10 +57,30 @@ public enum IncidentState {
 
     public static int toId(String stateName) {
         for (IncidentState state : values()) {
-            if (state.name.equals(stateName)) {
-                return state.id;
+            if (state.name().equals(stateName)) {
+                return state.getId();
             }
         }
         throw new IllegalArgumentException("Unknown incident state: " + stateName);
+    }
+
+    public static boolean isValid(String stateName) {
+        for (IncidentState state : values()) {
+            if (state.name().equals(stateName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    // ===== Getters and Setters =====
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
     }
 }

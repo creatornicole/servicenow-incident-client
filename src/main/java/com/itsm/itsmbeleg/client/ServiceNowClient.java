@@ -2,18 +2,14 @@ package com.itsm.itsmbeleg.client;
 
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.http.client.ClientHttpRequest;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.*;
 
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.List;
+import java.io.IOException;
+import java.util.*;
 
 /**
  * Client for communicating with the ServiceNow REST API.
@@ -44,6 +40,7 @@ public class ServiceNowClient {
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
         this.restTemplate = new RestTemplate();
+        restTemplate.setErrorHandler(new CustomResponseErrorHandler());
     }
 
     /**
@@ -61,7 +58,7 @@ public class ServiceNowClient {
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
-                : Collections.emptyList(); // no incidents found, return empty list
+                : new ArrayList<IncidentDto>(); // no incidents found, return empty list
     }
 
     /**
@@ -80,7 +77,7 @@ public class ServiceNowClient {
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
-                : Collections.emptyList(); // no incidents found, return empty list
+                : new ArrayList<IncidentDto>(); // no incidents found, return empty list
     }
 
     /**
@@ -97,7 +94,7 @@ public class ServiceNowClient {
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
-                : Collections.emptyList(); // no incidents found, return empty list
+                : new ArrayList<IncidentDto>(); // no incidents found, return empty list
     }
 
     /**
