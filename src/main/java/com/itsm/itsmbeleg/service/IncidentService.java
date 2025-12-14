@@ -44,8 +44,7 @@ public class IncidentService {
     }
 
     public List<IncidentDto> getAllIncidents() {
-        // TODO: implement "Liste aller Incidents"
-        return null; // placeholder
+        return client.getAllIncidents();
     }
 
     public boolean deleteIncidentByNumber(String number) {

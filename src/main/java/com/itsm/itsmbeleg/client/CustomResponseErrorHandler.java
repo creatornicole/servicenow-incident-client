@@ -14,6 +14,10 @@ import java.io.IOException;
  * This handler ignores HTTP 404 (Not Found) responses. In the context of this application, a 404 indicates that no
  * incident was found, which is expected behavior and should not be treated as a server error. All other HTTP error
  * responses (4xx and 5xx) will still trigger exceptions.
+ *
+ * @see <a href="https://codingtechroom.com/question/configure-spring-resttemplate-return-null-404">
+ *     How to Configure Spring's RestTemplate to Return Null for 404 HTTP Status Codes
+ * </a>
  */
 public class CustomResponseErrorHandler implements ResponseErrorHandler {
 
