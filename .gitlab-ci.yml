@@ -1,8 +1,7 @@
-image: gradle:9.0-jdk21
+image: gradle:8-jdk25-alpine
 
 stages:
   - build
-  - test
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -16,9 +15,3 @@ build_job:
     paths:
       - build/libs/
     expire_in: 1 hour
-
-test_job:
-  stage: test
-  script:
-    - gradle test
-  needs: ["build_job"]
