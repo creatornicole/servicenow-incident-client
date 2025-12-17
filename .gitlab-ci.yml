@@ -2,6 +2,7 @@ image: gradle:9-jdk21-alpine
 
 stages:
   - build
+  - test
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -15,3 +16,15 @@ build_job:
     paths:
       - build/libs/
     expire_in: 1 hour
+
+test_job:
+  stage: test
+  needs:
+    - build_job
+  script:
+    - gradle test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - build/test-results/test/*.xml
