@@ -30,7 +30,9 @@ public class IncidentController {
             LocalDateTime from,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-            LocalDateTime to
+            LocalDateTime to,
+            @RequestParam(defaultValue = "false")
+            boolean dateRange
     ) {
         if (number != null) {
             return service.getIncidentByNumber(number);
@@ -38,7 +40,7 @@ public class IncidentController {
         if (state != null) {
             return service.getIncidentsByState(state);
         }
-        if (from != null || to != null) {
+        if (dateRange || from != null || to != null) {
             // Requirement: get incidents from the previous day up to the current time
             LocalDateTime start =
                     from != null ? from : LocalDate.now().minusDays(1).atStartOfDay();
