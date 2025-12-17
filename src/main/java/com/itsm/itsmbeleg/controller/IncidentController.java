@@ -23,8 +23,8 @@ public class IncidentController {
 
     @GetMapping
     public List<IncidentDto> getIncidents(
-            @RequestParam(required = false) String state,
             @RequestParam(required = false) String number,
+            @RequestParam(required = false) String state,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime from,
