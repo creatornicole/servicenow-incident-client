@@ -1,4 +1,4 @@
-image: gradle:8-jdk25-alpine
+image: gradle:9-jdk21-alpine
 
 stages:
   - build
