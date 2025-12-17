@@ -36,7 +36,11 @@ public class ServiceNowClient {
      * password. Initializes the RestTemplate for making HTTP requests.
      */
     public ServiceNowClient() {
-        Dotenv dotenv = Dotenv.load();
+        Dotenv dotenv = Dotenv.configure()
+        .ignoreIfMissing()
+        .load();
+        //only for test stage
+
 
         String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
         this.username = dotenv.get("SERVICENOW_USER");
