@@ -2,18 +2,14 @@ package com.itsm.itsmbeleg.client;
 
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.http.client.ClientHttpRequest;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.*;
 
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.List;
+import java.io.IOException;
+import java.util.*;
 
 /**
  * Client for communicating with the ServiceNow REST API.
@@ -44,15 +40,60 @@ public class ServiceNowClient {
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
         this.restTemplate = new RestTemplate();
+        restTemplate.setErrorHandler(new CustomResponseErrorHandler());
     }
 
     /**
-     * Retrieves an incident from ServiceNow by its unique incident number.
+     * Retrieves all incidents that the authenticated ServiceNow user is allowed to see.
+     * <p>
+     * The incidents are fetched via the ServiceNow REST API, which automatically enforces ServiceNow's role-based
+     * access control (RBAC). This ensures that only incidents visible to the account used for authentication are
+     * returned.
+     * <p>
+     * ServiceNow may limit the number of records returned in a single API response. To retrieve all available
+     * incidents, this method implements paging using the {@code sysparm_limit} and {@code sysparm_offset} parameters.
+     * This allows fetching large datasets reliably without hitting instance-imposed limits or degrading performance.
      *
-     * @param number unique incident number (e.g., "INC0012345")
-     * @return corresponding IncidentDto if found; {@code null} if not found.
+     * @return list of all incidents visible to the authenticated user, or an empty list if no incidents are available
      */
-    public IncidentDto getIncidentByNumber(String number) {
+    public List<IncidentDto> getAllIncidents() {
+        List<IncidentDto> incidents = new ArrayList<>();
+        int limit = 100;    // number of records per request
+        int offset = 0;     // starting position for paging
+
+        while (true) {
+            // construct paged URL
+            String pagedUrl = this.incidentUrl + "?sysparm_limit=" + limit + "&sysparm_offset=" + offset;
+
+            ServiceNowResponse response = executeGetRequest(pagedUrl);
+
+            if (response == null || response.getResult() == null || response.getResult().length == 0) {
+                break; // no more records
+            }
+
+            // add the current page results
+            incidents.addAll(Arrays.asList(response.getResult()));
+
+            // debug log
+            System.out.println("Fetched " + response.getResult().length + " incidents (offset " + offset + ")");
+
+            // advanced offset
+            offset += limit;
+        }
+
+        System.out.println("Total incidents fetched: " + incidents.size());
+        return incidents;
+    }
+
+    /**
+     * Retrieves incident(s) from ServiceNow by their incident number.
+     * <p>
+     * Note: Multiple incidents may share the same incident number.
+     *
+     * @param number incident number (e.g., "INC0012345")
+     * @return list of matching IncidentDto objects; empty list if none found
+     */
+    public List<IncidentDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
         String query = "number=" + number;
         String url = this.incidentUrl + "?sysparm_query=" + query;
@@ -61,8 +102,8 @@ public class ServiceNowClient {
 
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
-                ? response.getResult()[0]
-                : null;
+                ? Arrays.asList(response.getResult())
+                : new ArrayList<>(); // no incidents found, return empty list
     }
 
     /**
@@ -73,7 +114,7 @@ public class ServiceNowClient {
      * @return a {@link List} of {@link IncidentDto} objects representing the incidents found;
      *          returns an empty list if no incidents match the query.
      */
-    public List<IncidentDto> getRecentIncidents(String start, String end) {
+    public List<IncidentDto> getIncidentsByDateRange(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
         String url = this.incidentUrl + "?sysparm_query=" + query;
@@ -82,7 +123,7 @@ public class ServiceNowClient {
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
-                : Collections.emptyList(); // no incidents found, return empty list
+                : new ArrayList<>(); // no incidents found, return empty list
     }
 
     /**
@@ -100,7 +141,7 @@ public class ServiceNowClient {
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
-                : Collections.emptyList(); // no incidents found, return empty list
+                : new ArrayList<>(); // no incidents found, return empty list
     }
 
     /**

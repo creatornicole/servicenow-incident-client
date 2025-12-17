@@ -19,27 +19,32 @@ public class IncidentService {
         this.client = client;
     }
 
-    public IncidentDto getIncidentByNumber(String number) {
+    // return List<IncidentDto> since more than one incident can have the given number
+    public List<IncidentDto> getIncidentByNumber(String number) {
         return client.getIncidentByNumber(number);
     }
 
-    public List<IncidentDto> getRecentIncidents() {
-        // Requirement: get incidents from the previous day up to the current time
-        LocalDateTime nowDateTime = LocalDateTime.now();
-        LocalDateTime yesterdayDateTime = LocalDate.now().minusDays(1).atStartOfDay();
-
-        // convert to strings for correct format
+    public List<IncidentDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String now = nowDateTime.format(formatter);             // current time
-        String yesterday = yesterdayDateTime.format(formatter); // yesterday 00:00:00
-
-        return client.getRecentIncidents(yesterday, now);
+        String start_str = start.format(formatter);
+        String end_str = end.format(formatter);
+        return client.getIncidentsByDateRange(start_str, end_str);
     }
 
     public List<IncidentDto> getIncidentsByState(String state) {
+        // check if given state exists
+        if (!IncidentState.isValid(state)) {
+            // state not valid -> throw exception
+            throw new IllegalArgumentException("Invalid state: " + state);
+        }
         // convert state name into ServiceNow ID
         int stateId = IncidentState.toId(state);
+
         return client.getIncidentsByState(stateId);
+    }
+
+    public List<IncidentDto> getAllIncidents() {
+        return client.getAllIncidents();
     }
 
     public boolean deleteIncidentByNumber(String number) {
