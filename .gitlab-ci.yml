@@ -1,0 +1,23 @@
+image: gradle:9.1-jdk25-alpine
+
+stages:
+  - build
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+build_job:
+  stage: build
+  script:
+    - gradle --version
+    - gradle clean build -x test
+
+test_job:
+  stage: test
+  needs:
+    - build_job
+  script:
+    - gradle test
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "production"'
