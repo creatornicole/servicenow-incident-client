@@ -19,3 +19,5 @@ test_job:
     - build_job
   script:
     - gradle test
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "production"'
