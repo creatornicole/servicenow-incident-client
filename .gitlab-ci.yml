@@ -20,4 +20,4 @@ test_job:
   script:
     - gradle test
   rules:
-  - if: '$CI_COMMIT_BRANCH == "production"'
+  - if: '$CI_COMMIT_BRANCH == "main"'
