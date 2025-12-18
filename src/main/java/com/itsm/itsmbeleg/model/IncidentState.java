@@ -57,7 +57,7 @@ public enum IncidentState {
 
     public static int toId(String stateName) {
         for (IncidentState state : values()) {
-            if (state.name().equals(stateName)) {
+            if (state.name().equalsIgnoreCase(stateName)) {
                 return state.getId();
             }
         }
@@ -66,7 +66,7 @@ public enum IncidentState {
 
     public static boolean isValid(String stateName) {
         for (IncidentState state : values()) {
-            if (state.name().equals(stateName)) {
+            if (state.name().equalsIgnoreCase(stateName)) {
                 return true;
             }
         }
