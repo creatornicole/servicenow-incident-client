@@ -1,4 +1,4 @@
-image: gradle:9-jdk21-alpine
+image: gradle:9.1-jdk25-alpine
 
 stages:
   - build
@@ -12,10 +12,6 @@ build_job:
   script:
     - gradle --version
     - gradle clean build -x test
-  artifacts:
-    paths:
-      - build/libs/
-    expire_in: 1 hour
 
 test_job:
   stage: test
@@ -23,8 +19,3 @@ test_job:
     - build_job
   script:
     - gradle test
-  artifacts:
-    when: always
-    reports:
-      junit:
-        - build/test-results/test/*.xml
