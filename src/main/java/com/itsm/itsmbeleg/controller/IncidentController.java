@@ -4,10 +4,7 @@ import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import com.itsm.itsmbeleg.service.IncidentService;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
-
 
 import org.apache.coyote.Response;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -58,15 +55,14 @@ public class IncidentController {
         return service.getAllIncidents();
     }
 
-    @PostMapping("/cincident")
+    @PostMapping
     public IncidentResponseDto createIncident(@RequestBody IncidentRequestDto incidentDto) {
         return service.createIncident(incidentDto);
     }
 
 
-    @PatchMapping("/incidents")
-    public IncidentResponseDto updateIncident(@RequestParam("number") String number,
-                                                 @RequestBody IncidentRequestDto incidentDto) {
+    @PatchMapping
+    public IncidentResponseDto updateIncident(@RequestParam("number") String number, @RequestBody IncidentRequestDto incidentDto) {
         return service.updateIncident(number, incidentDto);
     }
 
