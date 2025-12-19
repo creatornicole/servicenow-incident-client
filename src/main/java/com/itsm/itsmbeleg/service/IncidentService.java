@@ -2,6 +2,8 @@ package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.client.ServiceNowClient;
 import com.itsm.itsmbeleg.dto.IncidentDto;
+import com.itsm.itsmbeleg.dto.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,14 @@ public class IncidentService {
     // return List<IncidentDto> since more than one incident can have the given number
     public List<IncidentDto> getIncidentByNumber(String number) {
         return client.getIncidentByNumber(number);
+    }
+    public IncidentResponseDto createIncident(IncidentRequestDto dto) { return  client.createIncident(dto);
+    }
+
+    public IncidentResponseDto updateIncident(String number, IncidentRequestDto incidentDto) {
+        // ServiceNow API can only update incidents by sys_id, not by incident number, so we must get it first
+        String sysID = client.getSysIdByIncidentNumber(number);
+        return client.updateIncident(sysID, incidentDto);
     }
 
     public List<IncidentDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {

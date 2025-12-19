@@ -1,15 +1,27 @@
 package com.itsm.itsmbeleg.client;
 
 import com.itsm.itsmbeleg.dto.IncidentDto;
+import com.itsm.itsmbeleg.dto.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import io.github.cdimascio.dotenv.Dotenv;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.*;
 import org.springframework.http.client.ClientHttpRequest;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.*;
+import org.springframework.http.*;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+//import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+//import org.apache.hc.client5.http.impl.classic.HttpClients;
+
 
 import java.io.IOException;
 import java.util.*;
+import java.util.Base64;
 
 /**
  * Client for communicating with the ServiceNow REST API.
@@ -178,6 +190,64 @@ public class ServiceNowClient {
 
         return response.getResult()[0].getSysId();
     }
+//    public String getSysIdByIncidentNumber(String number) {
+//        String query = "number=" + number;
+//        String url = this.incidentUrl + "?sysparm_query=" + query;
+//
+//        ServiceNowListResponse response = executeGetRequest(url);
+//
+//        if (response == null || response.getResult() == null || response.getResult().length == 0) {
+//            throw new IllegalArgumentException("Incident not found: " + number);
+//        }
+//
+//        return response.getResult()[0].getSysId();
+//    }
+
+
+    public IncidentResponseDto createIncident(IncidentRequestDto dto) {
+        ServiceNowSingleResponse response = executePostRequest(this.incidentUrl, dto);
+
+        if (response != null) {
+            return response.getResult();
+        }
+        return null;
+    }
+
+    public IncidentResponseDto updateIncident(String sysId, IncidentRequestDto dto) {
+        String url = this.incidentUrl + "/" + sysId;
+
+        ServiceNowSingleResponse response = executePatchRequest(url, dto);
+
+        if (response != null) {
+            return response.getResult();
+        }
+        return null;
+    }
+
+    /**
+     * Retrieves the sys_id of an incident by its number.
+     *
+     * @param number ServiceNow incident number (e.g., "INC0012345")
+     * @return sys_id of the incident
+     */
+
+    /**
+     Executes a Patch request for Updating
+     */
+    private ServiceNowSingleResponse executePatchRequest(String url, Object requestBody) {
+        HttpHeaders headers = createHeaders();
+
+        HttpEntity<Object> entity = new HttpEntity<>(requestBody, headers);
+
+        // RestTemplate.exchange() wandelt ein DTO automatisch korrekt in JSON um
+        ResponseEntity<ServiceNowSingleResponse> response = restTemplate.exchange(
+                url,
+                HttpMethod.PATCH,
+                entity,
+                ServiceNowSingleResponse.class
+        );
+        return response.getBody();
+    }
 
     /**
      * Executes a GET request to the given ServiceNow API URL.
@@ -199,6 +269,21 @@ public class ServiceNowClient {
                 ServiceNowResponse.class
         );
 
+        return response.getBody();
+    }
+
+    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody)
+    {
+        HttpHeaders headers = createHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<Object> entity = new HttpEntity<>(requestBody, headers);
+        ResponseEntity<ServiceNowSingleResponse> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                entity,
+                ServiceNowSingleResponse.class
+        );
         return response.getBody();
     }
 
