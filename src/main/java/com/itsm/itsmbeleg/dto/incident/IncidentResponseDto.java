@@ -1,4 +1,4 @@
-package com.itsm.itsmbeleg.dto;
+package com.itsm.itsmbeleg.dto.incident;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

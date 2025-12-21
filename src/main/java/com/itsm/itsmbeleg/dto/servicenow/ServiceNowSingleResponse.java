@@ -1,4 +1,6 @@
-package com.itsm.itsmbeleg.dto;
+package com.itsm.itsmbeleg.dto.servicenow;
+
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
 
 /**
  * Wrapper class for mapping ServiceNow API JSON responses that return a single incident.
@@ -6,6 +8,9 @@ package com.itsm.itsmbeleg.dto;
  * When creating or updating an incident via ServiceNow REST API, the response contains a "result" field with a single
  * incident object. This class provides a typed wrapper for easy access to the incident as an
  * {@link IncidentResponseDto}.
+ * <p>
+ * <strong>Note:</strong>
+ * INTERNAL DTO - do not expose outside the ServiceNow client.
  */
 public class ServiceNowSingleResponse {
 

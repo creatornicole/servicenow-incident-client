@@ -1,6 +1,9 @@
 package com.itsm.itsmbeleg.client;
 
-import com.itsm.itsmbeleg.dto.*;
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.servicenow.ServiceNowListResponse;
+import com.itsm.itsmbeleg.dto.servicenow.ServiceNowSingleResponse;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -22,6 +25,10 @@ import java.util.Base64;
  * <p>
  * Encapsulates all HTTP calls to ServiceNOW (GET, POST, PATCH, DELETE), handles authentication, builds URLs with
  * query parameters for specific incidents, and maps JSON responses to Java objects (IncidentResponseDto).
+ * <p>
+ * <strong>Note:</strong>
+ * Response DTOs returned by this client are internal and must be maped to domain or application DTOs in the
+ * service layer.
  */
 @Component
 public class ServiceNowClient {
@@ -80,15 +87,15 @@ public class ServiceNowClient {
 
             ServiceNowListResponse response = executeGetRequest(pagedUrl);
 
-            if (response == null || response.getResult() == null || response.getResult().length == 0) {
+            if (response == null || response.getResult() == null || response.getResult().isEmpty()) {
                 break; // no more records
             }
 
             // add the current page results
-            incidents.addAll(Arrays.asList(response.getResult()));
+            incidents.addAll(response.getResult());
 
             // debug log
-            System.out.println("Fetched " + response.getResult().length + " incidents (offset " + offset + ")");
+            System.out.println("Fetched " + response.getResult().size() + " incidents (offset " + offset + ")");
 
             // advanced offset
             offset += limit;
@@ -115,7 +122,7 @@ public class ServiceNowClient {
 
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
-                ? Arrays.asList(response.getResult())
+                ? response.getResult()
                 : new ArrayList<>(); // no incidents found, return empty list
     }
 
@@ -135,7 +142,7 @@ public class ServiceNowClient {
         ServiceNowListResponse response = executeGetRequest(url);
 
         return response != null && response.getResult() != null
-                ? Arrays.asList(response.getResult())
+                ? response.getResult()
                 : new ArrayList<>(); // no incidents found, return empty list
     }
 
@@ -153,7 +160,7 @@ public class ServiceNowClient {
         ServiceNowListResponse response = executeGetRequest(url);
 
         return response != null && response.getResult() != null
-                ? Arrays.asList(response.getResult())
+                ? response.getResult()
                 : new ArrayList<>(); // no incidents found, return empty list
     }
 
@@ -181,11 +188,11 @@ public class ServiceNowClient {
 
         ServiceNowListResponse response = executeGetRequest(url);
 
-        if (response == null || response.getResult() == null || response.getResult().length == 0) {
+        if (response == null || response.getResult() == null || response.getResult().isEmpty()) {
             throw new IllegalArgumentException("Incident not found: " + number);
         }
 
-        return response.getResult()[0].getSysId();
+        return response.getResult().getFirst().getSysId();
     }
 
     public IncidentResponseDto createIncident(IncidentRequestDto dto) {
@@ -202,10 +209,7 @@ public class ServiceNowClient {
 
         ServiceNowSingleResponse response = executePatchRequest(url, dto);
 
-        if (response != null) {
-            return response.getResult();
-        }
-        return null;
+        return response.getResult();
     }
 
     /**
@@ -230,14 +234,23 @@ public class ServiceNowClient {
                 entity,
                 ServiceNowSingleResponse.class
         );
-        return response.getBody();
+
+        ServiceNowSingleResponse body = response.getBody();
+
+        // TODO: improve exception?!
+        if (body == null || body.getResult() == null) {
+            // throw new IllegalArgumentException("Patch request failed: " + url);
+            throw new IllegalArgumentException("No incident returned from ServiceNow PATCH request");
+        }
+
+        return body;
     }
 
     /**
      * Executes a GET request to the given ServiceNow API URL.
      *
      * @param url full URL including any query parameters.
-     * @return a {@link ServiceNowResponse} containing the results returned by the API.
+     * @return a {@link ServiceNowListResponse} containing the results returned by the API.
      */
     private ServiceNowListResponse executeGetRequest(String url) {
         HttpHeaders headers = createHeaders();
@@ -256,8 +269,7 @@ public class ServiceNowClient {
         return response.getBody();
     }
 
-    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody)
-    {
+    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody) {
         HttpHeaders headers = createHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 

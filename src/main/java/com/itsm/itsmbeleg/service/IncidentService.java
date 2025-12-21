@@ -1,8 +1,8 @@
 package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.client.ServiceNowClient;
-import com.itsm.itsmbeleg.dto.IncidentResponseDto;
-import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
