@@ -1,8 +1,6 @@
 package com.itsm.itsmbeleg.client;
 
-import com.itsm.itsmbeleg.dto.IncidentDto;
-import com.itsm.itsmbeleg.dto.IncidentResponseDto;
-import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.*;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -22,8 +20,8 @@ import java.util.Base64;
 /**
  * Client for communicating with the ServiceNow REST API.
  * <p>
- * Encapsulates all HTTP calls to ServiceNOW (GET, POST, PUT, DELETE), handles authentication, builds URLs with
- * query parameters for specific incidents, and maps JSON responses to Java objects (IncidentDto).
+ * Encapsulates all HTTP calls to ServiceNOW (GET, POST, PATCH, DELETE), handles authentication, builds URLs with
+ * query parameters for specific incidents, and maps JSON responses to Java objects (IncidentResponseDto).
  */
 @Component
 public class ServiceNowClient {
@@ -37,7 +35,7 @@ public class ServiceNowClient {
      * Constructs a ServiceNowClient and initializes connection parameters.
      * <p>
      * Loads environment variables from a .env file using Dotenv to obtain the ServiceNow instance, username, and
-     * password. Initializes the RestTemplate for making HTTP requests.
+     * password. Initializes the RestTemplate for making HTTP requests - makes sure that PATCH is enabled.
      */
     public ServiceNowClient() {
         Dotenv dotenv = Dotenv.configure()
@@ -71,8 +69,8 @@ public class ServiceNowClient {
      *
      * @return list of all incidents visible to the authenticated user, or an empty list if no incidents are available
      */
-    public List<IncidentDto> getAllIncidents() {
-        List<IncidentDto> incidents = new ArrayList<>();
+    public List<IncidentResponseDto> getAllIncidents() {
+        List<IncidentResponseDto> incidents = new ArrayList<>();
         int limit = 100;    // number of records per request
         int offset = 0;     // starting position for paging
 
@@ -80,7 +78,7 @@ public class ServiceNowClient {
             // construct paged URL
             String pagedUrl = this.incidentUrl + "?sysparm_limit=" + limit + "&sysparm_offset=" + offset;
 
-            ServiceNowResponse response = executeGetRequest(pagedUrl);
+            ServiceNowListResponse response = executeGetRequest(pagedUrl);
 
             if (response == null || response.getResult() == null || response.getResult().length == 0) {
                 break; // no more records
@@ -108,12 +106,12 @@ public class ServiceNowClient {
      * @param number incident number (e.g., "INC0012345")
      * @return list of matching IncidentDto objects; empty list if none found
      */
-    public List<IncidentDto> getIncidentByNumber(String number) {
+    public List<IncidentResponseDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
         String query = "number=" + number;
         String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowListResponse response = executeGetRequest(url);
 
         // return the first incident if available, otherwise null
         return response != null && response.getResult() != null
@@ -126,15 +124,15 @@ public class ServiceNowClient {
      *
      * @param start start timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
      * @param end end timestamp (inclusive) in the format "yyyy-MM-dd HH:mm:ss"
-     * @return a {@link List} of {@link IncidentDto} objects representing the incidents found;
+     * @return a {@link List} of {@link IncidentResponseDto} objects representing the incidents found;
      *          returns an empty list if no incidents match the query.
      */
-    public List<IncidentDto> getIncidentsByDateRange(String start, String end) {
+    public List<IncidentResponseDto> getIncidentsByDateRange(String start, String end) {
         // https://www.ikconsulting.com/post/understanding-the-difference-between-created-and-opened-fields-in-servicenow
         String query = "sys_created_on>=" + start + "^sys_created_on<=" + end;
         String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowListResponse response = executeGetRequest(url);
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
@@ -148,11 +146,11 @@ public class ServiceNowClient {
      * @return list of IncidentDto objects matching the given state;
      *          an empty list if no incidents are found.
      */
-    public List<IncidentDto> getIncidentsByState(int stateId) {
+    public List<IncidentResponseDto> getIncidentsByState(int stateId) {
         String query = "state=" + stateId;
         String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowListResponse response = executeGetRequest(url);
 
         return response != null && response.getResult() != null
                 ? Arrays.asList(response.getResult())
@@ -181,7 +179,7 @@ public class ServiceNowClient {
         String query = "number=" + number;
         String url = this.incidentUrl + "?sysparm_query=" + query;
 
-        ServiceNowResponse response = executeGetRequest(url);
+        ServiceNowListResponse response = executeGetRequest(url);
 
         if (response == null || response.getResult() == null || response.getResult().length == 0) {
             throw new IllegalArgumentException("Incident not found: " + number);
@@ -189,19 +187,6 @@ public class ServiceNowClient {
 
         return response.getResult()[0].getSysId();
     }
-//    public String getSysIdByIncidentNumber(String number) {
-//        String query = "number=" + number;
-//        String url = this.incidentUrl + "?sysparm_query=" + query;
-//
-//        ServiceNowListResponse response = executeGetRequest(url);
-//
-//        if (response == null || response.getResult() == null || response.getResult().length == 0) {
-//            throw new IllegalArgumentException("Incident not found: " + number);
-//        }
-//
-//        return response.getResult()[0].getSysId();
-//    }
-
 
     public IncidentResponseDto createIncident(IncidentRequestDto dto) {
         ServiceNowSingleResponse response = executePostRequest(this.incidentUrl, dto);
@@ -254,18 +239,18 @@ public class ServiceNowClient {
      * @param url full URL including any query parameters.
      * @return a {@link ServiceNowResponse} containing the results returned by the API.
      */
-    private ServiceNowResponse executeGetRequest(String url) {
+    private ServiceNowListResponse executeGetRequest(String url) {
         HttpHeaders headers = createHeaders();
 
         // Http entity with headers - no body needed for GET
         HttpEntity<String> entity = new HttpEntity<>(headers);
 
         // execute the API request and map JSON to ServiceNowResponse
-        ResponseEntity<ServiceNowResponse> response = restTemplate.exchange(
+        ResponseEntity<ServiceNowListResponse> response = restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 entity,
-                ServiceNowResponse.class
+                ServiceNowListResponse.class
         );
 
         return response.getBody();
@@ -339,32 +324,5 @@ public class ServiceNowClient {
         headers.set("Authorization", "Basic " + encodedAuth);
 
         return headers;
-    }
-
-    /**
-     * Internal wrapper class for mapping ServiceNow API JSON responses.
-     * <p>
-     * The ServiceNow REST API returns a JSON object with a "result" array containing incidents. This class provides
-     * easy access to the incidents as {@link IncidentDto} objects, with automatic mapping from the JSON response.
-     */
-    private static class ServiceNowResponse {
-        private IncidentDto[] result;
-
-        /**
-         * Returns the array of incidents from the ServiceNow REST API response as {@link IncidentDto} objects
-         *
-         * @return array of {@link IncidentDto} objects.
-         */
-        public IncidentDto[] getResult() { return result; }
-
-        /**
-         * Sets the array of incidents for the API response.
-         * -----
-         * Note: This setter is called automatically when the JSON response from the ServiceNow API is converted into
-         * this object. It is not called manually.
-         *
-         * @param value array of {@link IncidentDto} objects.
-         */
-        public void setResult(IncidentDto[] value) { this.result = value; }
     }
 }

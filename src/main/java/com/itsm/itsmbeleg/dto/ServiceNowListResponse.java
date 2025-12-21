@@ -1,6 +1,4 @@
-package com.itsm.itsmbeleg.client;
-
-import com.itsm.itsmbeleg.dto.IncidentResponseDto;
+package com.itsm.itsmbeleg.dto;
 
 /**
  * Wrapper class for mapping ServiceNow API JSON responses that return multiple incidents.

@@ -1,6 +1,5 @@
 package com.itsm.itsmbeleg.controller;
 
-import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import com.itsm.itsmbeleg.service.IncidentService;
@@ -25,7 +24,7 @@ public class IncidentController {
     }
 
     @GetMapping
-    public List<IncidentDto> getIncidents(
+    public List<IncidentResponseDto> getIncidents(
             @RequestParam(name="number", required = false) String number,
             @RequestParam(name="state", required = false) String state,
             @RequestParam(name="from", required = false)
