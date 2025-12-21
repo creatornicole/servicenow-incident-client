@@ -20,7 +20,7 @@ public class ServiceNowListResponse {
     /**
      * Returns the array of incidents from the ServiceNow REST API response as {@link IncidentResponseDto} objects
      *
-     * @return array of {@link IncidentResponseDto} objects.
+     * @return list of {@link IncidentResponseDto} objects.
      */
     public List<IncidentResponseDto> getResult() { return result; }
 
@@ -30,7 +30,7 @@ public class ServiceNowListResponse {
      * Note: This setter is called automatically when the JSON response from the ServiceNow API is converted into
      * this object. It is and should not be called manually in client code.
      *
-     * @param value array of {@link IncidentResponseDto} objects.
+     * @param value list of {@link IncidentResponseDto} objects.
      */
     public void setResult(List<IncidentResponseDto> value) { this.result = value; }
 }

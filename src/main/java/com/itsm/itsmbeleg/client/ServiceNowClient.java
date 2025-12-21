@@ -74,7 +74,7 @@ public class ServiceNowClient {
      * incidents, this method implements paging using the {@code sysparm_limit} and {@code sysparm_offset} parameters.
      * This allows fetching large datasets reliably without hitting instance-imposed limits or degrading performance.
      *
-     * @return list of all incidents visible to the authenticated user, or an empty list if no incidents are available
+     * @return {@link List} of all incidents visible to the authenticated user, or an empty list if no incidents are available
      */
     public List<IncidentResponseDto> getAllIncidents() {
         List<IncidentResponseDto> incidents = new ArrayList<>();
@@ -108,10 +108,11 @@ public class ServiceNowClient {
     /**
      * Retrieves incident(s) from ServiceNow by their incident number.
      * <p>
-     * Note: Multiple incidents may share the same incident number.
+     * <strong>Note:</strong>
+     * Multiple incidents may share the same incident number.
      *
      * @param number incident number (e.g., "INC0012345")
-     * @return list of matching IncidentDto objects; empty list if none found
+     * @return {@link List} of matching IncidentDto objects; empty list if none found
      */
     public List<IncidentResponseDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
@@ -150,8 +151,8 @@ public class ServiceNowClient {
      * Retrieves a list of incidents from ServiceNow filtered by their state.
      *
      * @param stateId numeric ID representing the incident state
-     * @return list of IncidentDto objects matching the given state;
-     *          an empty list if no incidents are found.
+     * @return {@link List} of IncidentDto objects matching the given state;
+     *          an empty {@link List} if no incidents are found.
      */
     public List<IncidentResponseDto> getIncidentsByState(int stateId) {
         String query = "state=" + stateId;
@@ -213,19 +214,16 @@ public class ServiceNowClient {
     }
 
     /**
-     * Retrieves the sys_id of an incident by its number.
+     * Executes a GET request to the given ServiceNow API URL for Updating.
      *
-     * @param number ServiceNow incident number (e.g., "INC0012345")
-     * @return sys_id of the incident
+     * @param url full ServiceNow API URL
+     * @param requestBody request payload to send
+     * @return {@link ServiceNowSingleResponse} containing the updated incident
      */
-
-    /**
-     Executes a Patch request for Updating
-     */
-    private ServiceNowSingleResponse executePatchRequest(String url, Object requestBody) {
+    private ServiceNowSingleResponse executePatchRequest(String url, IncidentRequestDto requestBody) {
         HttpHeaders headers = createHeaders();
 
-        HttpEntity<Object> entity = new HttpEntity<>(requestBody, headers);
+        HttpEntity<IncidentRequestDto> entity = new HttpEntity<>(requestBody, headers);
 
         // RestTemplate.exchange() wandelt ein DTO automatisch korrekt in JSON um
         ResponseEntity<ServiceNowSingleResponse> response = restTemplate.exchange(
@@ -269,11 +267,11 @@ public class ServiceNowClient {
         return response.getBody();
     }
 
-    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody) {
+    private ServiceNowSingleResponse executePostRequest(String url, IncidentRequestDto requestBody) {
         HttpHeaders headers = createHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        HttpEntity<Object> entity = new HttpEntity<>(requestBody, headers);
+        HttpEntity<IncidentRequestDto> entity = new HttpEntity<>(requestBody, headers);
         ResponseEntity<ServiceNowSingleResponse> response = restTemplate.exchange(
                 url,
                 HttpMethod.POST,
