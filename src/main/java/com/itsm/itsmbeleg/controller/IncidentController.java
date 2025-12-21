@@ -1,15 +1,11 @@
 package com.itsm.itsmbeleg.controller;
 
-import com.itsm.itsmbeleg.dto.IncidentDto;
-import com.itsm.itsmbeleg.dto.IncidentResponseDto;
-import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.service.IncidentService;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-
-import org.apache.coyote.Response;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,16 +24,16 @@ public class IncidentController {
     }
 
     @GetMapping
-    public List<IncidentDto> getIncidents(
-            @RequestParam(required = false) String number,
-            @RequestParam(required = false) String state,
-            @RequestParam(required = false)
+    public List<IncidentResponseDto> getIncidents(
+            @RequestParam(name="number", required = false) String number,
+            @RequestParam(name="state", required = false) String state,
+            @RequestParam(name="from", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime from,
-            @RequestParam(required = false)
+            @RequestParam(name="to", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime to,
-            @RequestParam(defaultValue = "false")
+            @RequestParam(name="dateRange", defaultValue = "false")
             boolean dateRange
     ) {
         if (number != null) {
@@ -58,20 +54,19 @@ public class IncidentController {
         return service.getAllIncidents();
     }
 
-    @PostMapping("/cincident")
+    @PostMapping
     public IncidentResponseDto createIncident(@RequestBody IncidentRequestDto incidentDto) {
         return service.createIncident(incidentDto);
     }
 
-
-    @PatchMapping("/incidents")
-    public IncidentResponseDto updateIncident(@RequestParam("number") String number,
-                                                 @RequestBody IncidentRequestDto incidentDto) {
+    @PatchMapping
+    public IncidentResponseDto updateIncident(@RequestParam(name="number") String number,
+                                              @RequestBody IncidentRequestDto incidentDto) {
         return service.updateIncident(number, incidentDto);
     }
 
     @DeleteMapping
-    public ResponseEntity<String> deleteIncidentByNumber(@RequestParam("number") String number) {
+    public ResponseEntity<String> deleteIncidentByNumber(@RequestParam(name="number") String number) {
         boolean deleted = service.deleteIncidentByNumber(number);
 
         return deleted
