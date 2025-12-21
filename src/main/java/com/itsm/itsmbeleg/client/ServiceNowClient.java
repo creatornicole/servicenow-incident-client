@@ -4,6 +4,9 @@ import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import io.github.cdimascio.dotenv.Dotenv;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -49,13 +52,16 @@ public class ServiceNowClient {
         .load();
         //only for test stage
 
-
         String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
         this.username = dotenv.get("SERVICENOW_USER");
         this.password = dotenv.get("SERVICENOW_PASSWORD");
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
-        this.restTemplate = new RestTemplate();
+        // use PATCH-capable HTTP client
+        CloseableHttpClient httpClient = HttpClients.createDefault();
+        HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        this.restTemplate = new RestTemplate(requestFactory);
+
         restTemplate.setErrorHandler(new CustomResponseErrorHandler());
     }
 
