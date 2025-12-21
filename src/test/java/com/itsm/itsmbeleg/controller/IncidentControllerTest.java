@@ -44,8 +44,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class IncidentControllerTest {
 
-    private AutoCloseable mocks;
-
     @Mock
     private IncidentService incidentService;
 
