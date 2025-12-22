@@ -45,7 +45,7 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
-      --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
+      --destination "${CI_REGISTRY_IMAGE}:belegdocker:test"
   #rules:
   #  - if: '$CI_COMMIT_BRANCH == "main"'
 
