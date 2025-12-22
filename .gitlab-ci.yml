@@ -1,13 +1,12 @@
-image: gradle:9.1-jdk25-alpine
-
 stages:
   - build
   - test
 
-variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
 test_script:
+  stage: build
+  image: docker:27
+  services:
+  - docker:27-dind
   script:
   - echo "CI_REGISTRY=$CI_REGISTRY"
   - echo "CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE"
@@ -16,12 +15,14 @@ test_script:
 
 build_job:
   stage: build
+  image: gradle:9.1-jdk25-alpine
   script:
     - gradle --version
     - gradle clean build -x test
 
 test_job:
   stage: test
+  image: gradle:9.1-jdk25-alpine
   needs:
     - build_job
   script:
