@@ -1,11 +1,11 @@
 package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.client.ServiceNowClient;
-import com.itsm.itsmbeleg.dto.IncidentDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -20,18 +20,26 @@ public class IncidentService {
     }
 
     // return List<IncidentDto> since more than one incident can have the given number
-    public List<IncidentDto> getIncidentByNumber(String number) {
+    public List<IncidentResponseDto> getIncidentByNumber(String number) {
         return client.getIncidentByNumber(number);
     }
+    public IncidentResponseDto createIncident(IncidentRequestDto dto) { return  client.createIncident(dto);
+    }
 
-    public List<IncidentDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
+    public IncidentResponseDto updateIncident(String number, IncidentRequestDto incidentDto) {
+        // ServiceNow API can only update incidents by sys_id, not by incident number, so we must get it first
+        String sysID = client.getSysIdByIncidentNumber(number);
+        return client.updateIncident(sysID, incidentDto);
+    }
+
+    public List<IncidentResponseDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String start_str = start.format(formatter);
         String end_str = end.format(formatter);
         return client.getIncidentsByDateRange(start_str, end_str);
     }
 
-    public List<IncidentDto> getIncidentsByState(String state) {
+    public List<IncidentResponseDto> getIncidentsByState(String state) {
         // check if given state exists
         if (!IncidentState.isValid(state)) {
             // state not valid -> throw exception
@@ -43,7 +51,7 @@ public class IncidentService {
         return client.getIncidentsByState(stateId);
     }
 
-    public List<IncidentDto> getAllIncidents() {
+    public List<IncidentResponseDto> getAllIncidents() {
         return client.getAllIncidents();
     }
 
