@@ -6,12 +6,15 @@ import static org.mockito.Mockito.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
 import com.itsm.itsmbeleg.service.IncidentService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.exceptions.verification.WantedButNotInvoked;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
@@ -128,5 +131,38 @@ class IncidentControllerTest {
         verify(incidentService).getIncidentByNumber(number);
         verify(incidentService, never()).getIncidentsByState(anyString());
         verifyNoMoreInteractions(incidentService);
+    }
+
+    @Test
+    void create_Incident_Happy_and_ExceptionPath_NullInput() {
+        IncidentRequestDto dto  = new IncidentRequestDto();
+        dto.setDescription("Test ShortDescription");
+        dto.setShortDescription("Test Description");
+
+        //ExeptionPath
+        assertThrows(NullPointerException.class, () -> {
+            incidentController.createIncident(null);
+        });
+
+        //HappyPath
+        incidentController.createIncident(dto);
+        verify(incidentService).createIncident(dto);
+        verifyNoMoreInteractions(incidentService);
+    }
+
+    @Test
+    void update_Incident_Happy_and_ExceptionPath_NullInput()
+    {
+        String number = "INC9912345";
+        IncidentRequestDto dto  = new IncidentRequestDto();
+        dto.setShortDescription("Test ShortDescription");
+
+        //ExceptionPath Nullinput
+        incidentController.updateIncident(null, null);
+        verifyNoInteractions(incidentService);
+
+        //HappyPath
+        incidentController.updateIncident(number, dto);
+        verify(incidentService).updateIncident(number, dto);
     }
 }

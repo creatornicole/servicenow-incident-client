@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/incidents")
@@ -56,13 +57,19 @@ public class IncidentController {
 
     @PostMapping
     public IncidentResponseDto createIncident(@RequestBody IncidentRequestDto incidentDto) {
-        return service.createIncident(incidentDto);
+        if (incidentDto.getShortDescription() != null || !Objects.equals(incidentDto.getShortDescription(), "")) {
+            return service.createIncident(incidentDto);
+        }
+        return null;
     }
 
     @PatchMapping
     public IncidentResponseDto updateIncident(@RequestParam(name="number") String number,
                                               @RequestBody IncidentRequestDto incidentDto) {
-        return service.updateIncident(number, incidentDto);
+        if (number != null && incidentDto != null) {
+            return service.updateIncident(number, incidentDto);
+        }
+        return null;
     }
 
     @DeleteMapping
