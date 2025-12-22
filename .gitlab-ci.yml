@@ -1,6 +1,7 @@
 stages:
   - build
   - test
+  - staging
 
 test_script:
   stage: build
@@ -29,3 +30,12 @@ test_job:
     - gradle test
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
+
+docker:
+  stage: staging
+  image: docker:27
+  services:
+  - docker:27-dind
+  script: 
+    - docker version
+    - echo "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
