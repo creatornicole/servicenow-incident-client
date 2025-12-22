@@ -2,6 +2,7 @@ stages:
   - build
   - test
   - packaging
+  - deployment
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -47,3 +48,16 @@ docker_job:
       --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
   #rules:
   #  - if: '$CI_COMMIT_BRANCH == "main"'
+
+azure_job:
+  stage: deployment
+  image: mcr.microsoft.com/azure-cli
+  needs:
+    - docker_job
+  script:
+    - echo "connecting to azure..."
+    - echo "login bei azure (az login ...)"
+    - echo "azrue webapp config, für neues image (az webapp config...)"
+    - echo "azure webapp neustarten mit neuem image (az webapp restart)"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
