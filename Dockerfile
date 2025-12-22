@@ -1,5 +1,5 @@
 #lade base image
-FROM openjdk:25-jdk-slim
+FROM eclipse-temurin:25-jdk-alpine
 
 #definiere workdir
 WORKDIR /app

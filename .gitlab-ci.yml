@@ -1,7 +1,7 @@
 stages:
   - build
   - test
-  - packaging  # Umbenannt laut Aufgabenstellung
+  - packaging
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
