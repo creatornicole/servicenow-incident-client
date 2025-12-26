@@ -44,20 +44,22 @@ public class ServiceNowClient {
      * password. Initializes the RestTemplate for making HTTP requests.
      */
     public ServiceNowClient() {
-        Dotenv dotenv = Dotenv.configure()
-        .ignoreIfMissing()
-        .load();
-        //only for test stage
+    //load .env file if not missing
+    Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
+    //load variables depending on AzureVars or .env 
+    String instanceName = System.getenv("SN_INSTANCE");
+    if (instanceName == null) instanceName = dotenv.get("SERVICENOW_INSTANCE");
 
-        String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
-        this.username = dotenv.get("SERVICENOW_USER");
-        this.password = dotenv.get("SERVICENOW_PASSWORD");
-        this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
+    this.username = (System.getenv("SN_USER") != null) ? System.getenv("SN_USER") : dotenv.get("SERVICENOW_USER");
+    this.password = (System.getenv("SN_PASS") != null) ? System.getenv("SN_PASS") : dotenv.get("SERVICENOW_PASSWORD");
 
-        this.restTemplate = new RestTemplate();
-        restTemplate.setErrorHandler(new CustomResponseErrorHandler());
-    }
+    String instanceUrl = "https://" + instanceName + ".service-now.com";
+    this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
+
+    this.restTemplate = new RestTemplate();
+    restTemplate.setErrorHandler(new CustomResponseErrorHandler());
+}
 
     /**
      * Retrieves all incidents that the authenticated ServiceNow user is allowed to see.
