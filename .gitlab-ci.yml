@@ -46,6 +46,7 @@ docker_job:
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
       --destination "${CI_REGISTRY_IMAGE}:docker-test"
+      #--destination "${CI_REGISTRY_IMAGE}:latest"
   #rules:
   #  - if: '$CI_COMMIT_BRANCH == "main"'
 
@@ -55,9 +56,25 @@ azure_job:
   needs:
     - docker_job
   script:
-    - echo "connecting to azure..."
-    - echo "login bei azure (az login ...)"
-    - echo "azrue webapp config, für neues image (az webapp config...)"
-    - echo "azure webapp neustarten mit neuem image (az webapp restart)"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    #
+    - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID"
+    
+    #
+    - az webapp config container set 
+        --name "itsmg1beleg" 
+        --resource-group "itsmg1beleg_group" 
+        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:docker-test"
+    
+    # 
+    - az webapp config appsettings set 
+        --name "itsmg1beleg" 
+        --resource-group "itsmg1beleg_group" 
+        --settings 
+          SN_INSTANCE="$MAX_SN_INSTANCE" 
+          SN_USER="$MAX_SN_USERNAME" 
+          SN_PASS="$MAX_SN_SECRET"
+    
+    # 
+    - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group"
+  #rules:
+  #  - if: '$CI_COMMIT_BRANCH == "main"'
