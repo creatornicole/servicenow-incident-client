@@ -33,7 +33,8 @@ public class IncidentService {
         return client.getIncidentByNumber(number);
     }
 
-    public IncidentResponseDto createIncident(IncidentRequestDto dto) { return  client.createIncident(dto);
+    public IncidentResponseDto createIncident(IncidentRequestDto dto) {
+        return  client.createIncident(dto);
     }
 
     public IncidentResponseDto updateIncident(String number, IncidentRequestDto incidentDto) {
@@ -51,13 +52,9 @@ public class IncidentService {
 
     public List<IncidentDto> getIncidentsByState(String state) {
         // check if given state exists
-        if (!IncidentState.isValid(state)) {
-            // state not valid -> throw exception
-            throw new IllegalArgumentException("Invalid state: " + state);
-        }
+        validationService.validateStateName(state);
         // convert state name into ServiceNow ID
         int stateId = IncidentState.toId(state);
-
         return client.getIncidentsByState(stateId);
     }
 

@@ -2,6 +2,7 @@ package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.exception.ErrorResponse;
 import com.itsm.itsmbeleg.exception.ValidationException;
+import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
 import java.util.regex.Pattern;
@@ -18,6 +19,16 @@ public class ValidationService {
             throw new ValidationException(new ErrorResponse(
                     "INVALID_INCIDENT_NUMBER",
                     "Invalid incident number format. It must start with 'INC' followed by exactly 7 digits."
+            ));
+        }
+    }
+
+    public void validateStateName(String state){
+        if (!IncidentState.isValid(state)) {
+            String validStates = IncidentState.getValidStatesAsString();
+            throw new ValidationException(new ErrorResponse(
+                    "INVALID_INCIDENT_STATE",
+                    String.format("Invalid incident state: '%s'. Valid states are: %s.", state, validStates)
             ));
         }
     }
