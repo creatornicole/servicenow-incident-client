@@ -15,18 +15,22 @@ build_job:
     - gradle clean build -x test
   artifacts:
     paths:
-      - build/libs/*.jar  #für docker
+      - build/libs/*.jar
     expire_in: 1 hour
 
 test_job:
   stage: test
-  image: gradle:9.1-jdk25-alpine
   needs:
     - build_job
   script:
-    - gradle test
+    - gradle test --info  # prints each test class and method as it runs
+  artifacts:
+    reports:
+      junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
+    expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+  - if: '$CI_COMMIT_BRANCH == "main"'
+
 
 docker_job:
   stage: packaging
@@ -35,7 +39,7 @@ docker_job:
     entrypoint: [""]
   needs:
     - build_job
-    #- test_job
+    - test_job
   script:
     # Authentifizierung für die GitLab Registry
     - mkdir -p /kaniko/.docker
@@ -45,10 +49,10 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile" 
-      --destination "${CI_REGISTRY_IMAGE}:docker-test"
-      #--destination "${CI_REGISTRY_IMAGE}:latest"
-  #rules:
-  #  - if: '$CI_COMMIT_BRANCH == "main"'
+      --destination "${CI_REGISTRY_IMAGE}:latest"
+      #--destination "${CI_REGISTRY_IMAGE}:docker-test"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 azure_job:
   stage: deployment
@@ -63,7 +67,8 @@ azure_job:
     - az webapp config container set 
         --name "itsmg1beleg" 
         --resource-group "itsmg1beleg_group" 
-        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:docker-test"
+        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:latest"
+        #--docker-custom-image-name "${CI_REGISTRY_IMAGE}:docker-test"
     
     # ggf. neue creds mitgeben für instance und co.
     - az webapp config appsettings set 
@@ -76,5 +81,5 @@ azure_job:
     
     # neustarten damit es übernommen wird
     - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group"
-  #rules:
-  #  - if: '$CI_COMMIT_BRANCH == "main"'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
