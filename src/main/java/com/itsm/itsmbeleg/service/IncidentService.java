@@ -5,26 +5,34 @@ import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import com.itsm.itsmbeleg.model.IncidentState;
+import com.itsm.itsmbeleg.exception.ValidationException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class IncidentService {
 
     private final ServiceNowClient client;
+    private final ValidationService validationService;
 
-    public IncidentService(ServiceNowClient client) {
+    @Autowired
+    public IncidentService(ServiceNowClient client, ValidationService validationService) {
         this.client = client;
+        this.validationService = validationService;
     }
 
     // return List<IncidentDto> since more than one incident can have the given number
     public List<IncidentDto> getIncidentByNumber(String number) {
+        validationService.validateIncidentNumber(number);
         return client.getIncidentByNumber(number);
     }
+
     public IncidentResponseDto createIncident(IncidentRequestDto dto) { return  client.createIncident(dto);
     }
 
