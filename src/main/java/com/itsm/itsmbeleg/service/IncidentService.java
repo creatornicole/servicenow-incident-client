@@ -34,7 +34,7 @@ public class IncidentService {
     }
 
     public IncidentResponseDto createIncident(IncidentRequestDto dto) {
-        return  client.createIncident(dto);
+        return client.createIncident(dto);
     }
 
     public IncidentResponseDto updateIncident(String number, IncidentRequestDto incidentDto) {
@@ -44,6 +44,9 @@ public class IncidentService {
     }
 
     public List<IncidentDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
+        // validate that the date range is logical (e.g., 'start' before 'end')
+        validationService.validateDateRange(start, end);
+        // format the LocalDateTime values to a string format that ServiceNow expects: "yyyy-MM-dd HH:mm:ss"
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String start_str = start.format(formatter);
         String end_str = end.format(formatter);

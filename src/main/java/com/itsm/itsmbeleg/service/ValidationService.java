@@ -5,6 +5,8 @@ import com.itsm.itsmbeleg.exception.ValidationException;
 import com.itsm.itsmbeleg.model.IncidentState;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.regex.Pattern;
 
 /**
@@ -32,4 +34,21 @@ public class ValidationService {
             ));
         }
     }
+
+    public void validateDateRange(LocalDateTime from, LocalDateTime to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ValidationException(new ErrorResponse(
+                    "INVALID_DATE_RANGE",
+                    "The 'from' date cannot be after the 'to' date."
+            ));
+        }
+
+        if (from != null && from.isAfter(LocalDateTime.now())) {
+            throw new ValidationException(new ErrorResponse(
+                    "INVALID_DATE",
+                    "The 'from' date cannot be in the future."
+            ));
+        }
+    }
+
 }
