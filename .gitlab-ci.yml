@@ -29,8 +29,8 @@ test_job:
     reports:
       junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
-  #rules:
-  #- if: '$CI_COMMIT_BRANCH == "main"'
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "main"'
 
 
 docker_job:
@@ -53,10 +53,10 @@ docker_job:
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:latest"
       --verbosity=error
-    - echo "build and pushed image..." 
+    - echo "built and pushed image..." 
       
-  #rules:
-  #  - if: '$CI_COMMIT_BRANCH == "main"'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
 azure_job:
   stage: deployment
@@ -92,5 +92,5 @@ azure_job:
     # neustarten damit es übernommen wird
     - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors --output none
     - echo "restarting webapp..."
-  #rules:
-  #  - if: '$CI_COMMIT_BRANCH == "main"'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
