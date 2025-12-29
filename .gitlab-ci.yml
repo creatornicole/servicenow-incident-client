@@ -63,7 +63,7 @@ azure_job:
     - docker_job
   script:
     # login auf Azure 
-    - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors
+    - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
     - echo "logged in to Azure..."
     
     # config ändern für neues image
@@ -72,6 +72,7 @@ azure_job:
         --resource-group "itsmg1beleg_group" 
         --docker-custom-image-name "${CI_REGISTRY_IMAGE}:latest"
         --only-show-errors
+        --output none
     - echo "changed container on azure..."
     
     # ggf. neue creds mitgeben für instance und co.
@@ -83,10 +84,11 @@ azure_job:
           SN_USER="$MAX_SN_USERNAME" 
           SN_PASS="$MAX_SN_SECRET"
         --only-show-errors
+        --output none
     - echo "changed settings on azure..."
     
     # neustarten damit es übernommen wird
-    - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors
+    - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors --output none
     - echo "restarting webapp..."
   #rules:
   #  - if: '$CI_COMMIT_BRANCH == "main"'
