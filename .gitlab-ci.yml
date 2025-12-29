@@ -20,16 +20,18 @@ build_job:
 
 test_job:
   stage: test
+  image: gradle:9.1-jdk25-alpine
   needs:
     - build_job
   script:
     - gradle test --info  # prints each test class and method as it runs
-  #artifacts:
-  #  reports:
-  #    junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
-  #  expire_in: 1 week # keep reports for 1 week before automatically deleting them
+  artifacts:
+    reports:
+      junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
+    expire_in: 1 week # keep reports for 1 week before automatically deleting them
   #rules:
   #- if: '$CI_COMMIT_BRANCH == "main"'
+
 
 docker_job:
   stage: packaging
