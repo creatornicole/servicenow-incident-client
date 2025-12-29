@@ -1,12 +1,13 @@
-package com.itsm.itsmbeleg.dto.incident;
+package com.itsm.itsmbeleg.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Data Transfer Object (DTO) for ServiceNow Incidents.
- * <p>
- * Transfers only the needed fields between client and server, enabling easy JSON to Java conversion and vice versa
- * (@JsonProperty), while keeping application layers decoupled and maintainable.
+ * -----
+ * Transfers only the needed fields between client and server,
+ * enabling easy JSON to Java conversion and vice versa (@JsonProperty),
+ * while keeping application layers decoupled and maintainable.
  */
 public class IncidentResponseDto {
 

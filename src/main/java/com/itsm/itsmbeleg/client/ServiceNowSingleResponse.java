@@ -1,6 +1,6 @@
-package com.itsm.itsmbeleg.dto.servicenow;
+package com.itsm.itsmbeleg.client;
 
-import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 
 /**
  * Wrapper class for mapping ServiceNow API JSON responses that return a single incident.
@@ -8,9 +8,6 @@ import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
  * When creating or updating an incident via ServiceNow REST API, the response contains a "result" field with a single
  * incident object. This class provides a typed wrapper for easy access to the incident as an
  * {@link IncidentResponseDto}.
- * <p>
- * <strong>Note:</strong>
- * INTERNAL DTO - do not expose outside the ServiceNow client.
  */
 public class ServiceNowSingleResponse {
 
@@ -29,7 +26,7 @@ public class ServiceNowSingleResponse {
      * Note: This setter is called automatically when the JSON response from the ServiceNow API is converted into
      * this object. It is and should not be called manually in client code.
      *
-     * @param value list of {@link IncidentResponseDto} objects.
+     * @param value array of {@link IncidentResponseDto} objects.
      */
     public void setResult(IncidentResponseDto value) { this.result = value; }
 }
