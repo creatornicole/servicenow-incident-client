@@ -1,20 +1,26 @@
-image: gradle:9.1-jdk25-alpine
-
 stages:
   - build
   - test
+  - packaging
+  - deployment
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 build_job:
   stage: build
+  image: gradle:9.1-jdk25-alpine
   script:
     - gradle --version
     - gradle clean build -x test
+  artifacts:
+    paths:
+      - build/libs/*.jar  #für docker
+    expire_in: 1 hour
 
 test_job:
   stage: test
+  image: gradle:9.1-jdk25-alpine
   needs:
     - build_job
   script:
@@ -25,3 +31,56 @@ test_job:
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
+
+
+docker_job:
+  stage: packaging
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  needs:
+    - build_job
+    - test_job
+  script:
+    # Authentifizierung für die GitLab Registry
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    
+    # Image bauen und pushen
+    - /kaniko/executor 
+      --context "${CI_PROJECT_DIR}" 
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:latest"
+      #--destination "${CI_REGISTRY_IMAGE}:docker-test"
+      
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+azure_job:
+  stage: deployment
+  image: mcr.microsoft.com/azure-cli
+  needs:
+    - docker_job
+  script:
+    # login auf Azure 
+    - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID"
+    
+    # config ändern für neues image
+    - az webapp config container set 
+        --name "itsmg1beleg" 
+        --resource-group "itsmg1beleg_group" 
+        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:latest"
+    
+    # ggf. neue creds mitgeben für instance und co.
+    - az webapp config appsettings set 
+        --name "itsmg1beleg" 
+        --resource-group "itsmg1beleg_group" 
+        --settings 
+          SN_INSTANCE="$MAX_SN_INSTANCE" 
+          SN_USER="$MAX_SN_USERNAME" 
+          SN_PASS="$MAX_SN_SECRET"
+    
+    # neustarten damit es übernommen wird
+    - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
