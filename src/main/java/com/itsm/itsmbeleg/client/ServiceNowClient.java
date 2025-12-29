@@ -57,13 +57,9 @@ public class ServiceNowClient {
     String instanceUrl = "https://" + instanceName + ".service-now.com";
     this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
-    // use PATCH-capable HTTP client
-    CloseableHttpClient httpClient = HttpClients.createDefault();
-    HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-    this.restTemplate = new RestTemplate(requestFactory);
-
+    this.restTemplate = new RestTemplate();
     restTemplate.setErrorHandler(new CustomResponseErrorHandler());
-    }
+}
 
     /**
      * Retrieves all incidents that the authenticated ServiceNow user is allowed to see.
