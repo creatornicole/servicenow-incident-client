@@ -41,4 +41,15 @@ public class GlobalExceptionHandler {
         // return HTTP Status 400 (Bad Request) with the custom error message
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
+
+    @ExceptionHandler(IncidentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleIncidentNotFoundException(IncidentNotFoundException ex) {
+        String errorMessage = ex.getMessage();
+
+        ErrorResponse errorResponse = new ErrorResponse(
+                "INCIDENT_NOT_FOUND",
+                errorMessage
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
 }

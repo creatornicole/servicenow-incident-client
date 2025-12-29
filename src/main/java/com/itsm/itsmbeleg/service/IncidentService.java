@@ -66,6 +66,7 @@ public class IncidentService {
     }
 
     public boolean deleteIncidentByNumber(String number) {
+        validationService.validateIncidentNumber(number);
         // ServiceNow API can only delete incidents by sys_id, not by incident number, so we must get it first
         String sysId = client.getSysIdByIncidentNumber(number);
         return client.deleteIncidentBySysId(sysId);

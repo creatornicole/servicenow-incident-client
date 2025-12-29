@@ -3,6 +3,7 @@ package com.itsm.itsmbeleg.client;
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -118,10 +119,12 @@ public class ServiceNowClient {
 
         ServiceNowResponse response = executeGetRequest(url);
 
-        // return the first incident if available, otherwise null
-        return response != null && response.getResult() != null
-                ? Arrays.asList(response.getResult())
-                : new ArrayList<>(); // no incidents found, return empty list
+        // check if the incident exists, if not, throw an exception
+        if (response == null || response.getResult() == null || response.getResult().length == 0) {
+            throw new IncidentNotFoundException(number);
+        }
+        
+        return Arrays.asList(response.getResult());
     }
 
     /**
@@ -186,25 +189,13 @@ public class ServiceNowClient {
 
         ServiceNowResponse response = executeGetRequest(url);
 
+        // check if the incident exists, if not, throw an exception
         if (response == null || response.getResult() == null || response.getResult().length == 0) {
-            throw new IllegalArgumentException("Incident not found: " + number);
+            throw new IncidentNotFoundException(number);
         }
 
         return response.getResult()[0].getSysId();
     }
-//    public String getSysIdByIncidentNumber(String number) {
-//        String query = "number=" + number;
-//        String url = this.incidentUrl + "?sysparm_query=" + query;
-//
-//        ServiceNowListResponse response = executeGetRequest(url);
-//
-//        if (response == null || response.getResult() == null || response.getResult().length == 0) {
-//            throw new IllegalArgumentException("Incident not found: " + number);
-//        }
-//
-//        return response.getResult()[0].getSysId();
-//    }
-
 
     public IncidentResponseDto createIncident(IncidentRequestDto dto) {
         ServiceNowSingleResponse response = executePostRequest(this.incidentUrl, dto);
@@ -274,8 +265,7 @@ public class ServiceNowClient {
         return response.getBody();
     }
 
-    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody)
-    {
+    private ServiceNowSingleResponse executePostRequest(String url, Object requestBody) {
         HttpHeaders headers = createHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 

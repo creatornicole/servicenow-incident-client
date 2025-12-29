@@ -3,6 +3,7 @@ package com.itsm.itsmbeleg.controller;
 import com.itsm.itsmbeleg.dto.IncidentDto;
 import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import com.itsm.itsmbeleg.service.IncidentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -74,8 +75,12 @@ public class IncidentController {
     public ResponseEntity<String> deleteIncidentByNumber(@RequestParam("number") String number) {
         boolean deleted = service.deleteIncidentByNumber(number);
 
-        return deleted
-                ? ResponseEntity.ok("Success: Incident " + number + " deleted successfully")
-                : ResponseEntity.status(404).body("Incident " + number + " not found" );
+        if (deleted) {
+            return ResponseEntity.ok("Success: Incident " + number + " deleted successfully");
+        }
+
+        // exception will not be thrown here anymore, as it is handled in the service
+        // and caught by the GlobalExceptionHandler
+        throw new IncidentNotFoundException(number);
     }
 }
