@@ -1,5 +1,7 @@
 package com.itsm.itsmbeleg.service;
 
+import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.exception.ErrorResponse;
 import com.itsm.itsmbeleg.exception.ValidationException;
 import com.itsm.itsmbeleg.model.IncidentState;
@@ -49,6 +51,28 @@ public class ValidationService {
                     "The 'from' date cannot be in the future."
             ));
         }
+    }
+
+    public void validateIncidentFieldsForUpdate(IncidentRequestDto dto) {
+        // check if at least one of the fields (shortDescription or description) is provided
+        if (dto.getShortDescription() == null && dto.getDescription() == null) {
+            throw new ValidationException(new ErrorResponse(
+                   "MISSING_BOTH_FIELDS",
+                   "At least one of the fields 'shortDescription' and 'description' must be provided."
+            ));
+        }
+
+        // ensure shortDescription is not empty when provided (it is a required field in ServiceNow)
+        if (dto.getShortDescription() != null && dto.getShortDescription().isEmpty()) {
+            throw new ValidationException(new ErrorResponse(
+                    "EMPTY_SHORT_DESCRIPTION",
+                    "Short description cannot be empty when provided as it is an required field in ServiceNow."
+            ));
+        }
+    }
+
+    public void validateIncidentFieldsForCreate(IncidentRequestDto dto) {
+
     }
 
 }

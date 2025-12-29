@@ -5,6 +5,8 @@ import com.itsm.itsmbeleg.dto.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.IncidentRequestDto;
 import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import io.github.cdimascio.dotenv.Dotenv;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -58,7 +60,11 @@ public class ServiceNowClient {
     String instanceUrl = "https://" + instanceName + ".service-now.com";
     this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
-    this.restTemplate = new RestTemplate();
+    // enables patch
+    CloseableHttpClient httpclient = HttpClients.createDefault();
+    HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(httpclient);
+    this.restTemplate = new RestTemplate(requestFactory);
+
     restTemplate.setErrorHandler(new CustomResponseErrorHandler());
 }
 
@@ -123,7 +129,7 @@ public class ServiceNowClient {
         if (response == null || response.getResult() == null || response.getResult().length == 0) {
             throw new IncidentNotFoundException(number);
         }
-        
+
         return Arrays.asList(response.getResult());
     }
 

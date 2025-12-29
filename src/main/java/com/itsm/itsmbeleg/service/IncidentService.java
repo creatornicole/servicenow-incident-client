@@ -38,6 +38,8 @@ public class IncidentService {
     }
 
     public IncidentResponseDto updateIncident(String number, IncidentRequestDto incidentDto) {
+        validationService.validateIncidentNumber(number);
+        validationService.validateIncidentFieldsForUpdate(incidentDto);
         // ServiceNow API can only update incidents by sys_id, not by incident number, so we must get it first
         String sysID = client.getSysIdByIncidentNumber(number);
         return client.updateIncident(sysID, incidentDto);
