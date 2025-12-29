@@ -55,7 +55,7 @@ public class IncidentController {
         return service.getAllIncidents();
     }
 
-    @PostMapping("/cincident")
+    @PostMapping
     public IncidentResponseDto createIncident(@RequestBody IncidentRequestDto incidentDto) {
         return service.createIncident(incidentDto);
     }

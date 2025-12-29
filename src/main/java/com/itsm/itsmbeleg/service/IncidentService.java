@@ -34,6 +34,7 @@ public class IncidentService {
     }
 
     public IncidentResponseDto createIncident(IncidentRequestDto dto) {
+        validationService.validateIncidentFieldsForCreate(dto);
         return client.createIncident(dto);
     }
 

@@ -72,7 +72,13 @@ public class ValidationService {
     }
 
     public void validateIncidentFieldsForCreate(IncidentRequestDto dto) {
-
+        // ensure shortDescription is not empty (it is a required field in ServiceNow)
+        if (dto.getShortDescription() == null || dto.getShortDescription().isEmpty()) {
+            throw new ValidationException(new ErrorResponse(
+                    "EMPTY_SHORT_DESCRIPTION",
+                    "Short description cannot be empty when provided as it is an required field in ServiceNow."
+            ));
+        }
     }
 
 }
