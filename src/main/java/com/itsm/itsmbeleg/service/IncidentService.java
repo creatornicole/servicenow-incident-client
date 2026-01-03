@@ -1,15 +1,13 @@
 package com.itsm.itsmbeleg.service;
 
 import com.itsm.itsmbeleg.client.ServiceNowClient;
-import com.itsm.itsmbeleg.dto.IncidentDto;
-import com.itsm.itsmbeleg.dto.IncidentResponseDto;
-import com.itsm.itsmbeleg.dto.IncidentRequestDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
+import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.model.IncidentState;
 import com.itsm.itsmbeleg.exception.ValidationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -28,7 +26,7 @@ public class IncidentService {
     }
 
     // return List<IncidentDto> since more than one incident can have the given number
-    public List<IncidentDto> getIncidentByNumber(String number) {
+    public List<IncidentResponseDto> getIncidentByNumber(String number) {
         validationService.validateIncidentNumber(number);
         return client.getIncidentByNumber(number);
     }
@@ -46,7 +44,7 @@ public class IncidentService {
         return client.updateIncident(sysID, incidentDto);
     }
 
-    public List<IncidentDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
+    public List<IncidentResponseDto> getIncidentsByDateRange(LocalDateTime start, LocalDateTime end) {
         // validate that the date range is logical (e.g., 'start' before 'end')
         validationService.validateDateRange(start, end);
         // format the LocalDateTime values to a string format that ServiceNow expects: "yyyy-MM-dd HH:mm:ss"
@@ -56,7 +54,7 @@ public class IncidentService {
         return client.getIncidentsByDateRange(start_str, end_str);
     }
 
-    public List<IncidentDto> getIncidentsByState(String state) {
+    public List<IncidentResponseDto> getIncidentsByState(String state) {
         // check if given state exists
         validationService.validateStateName(state);
         // convert state name into ServiceNow ID
@@ -64,7 +62,7 @@ public class IncidentService {
         return client.getIncidentsByState(stateId);
     }
 
-    public List<IncidentDto> getAllIncidents() {
+    public List<IncidentResponseDto> getAllIncidents() {
         return client.getAllIncidents();
     }
 
