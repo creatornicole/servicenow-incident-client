@@ -45,14 +45,19 @@ public class ServiceNowClient {
      * password. Initializes the RestTemplate for making HTTP requests - makes sure that PATCH is enabled.
      */
     public ServiceNowClient() {
-        Dotenv dotenv = Dotenv.configure()
-        .ignoreIfMissing()
-        .load();
-        //only for test stage
+        // load .env file if not missing (for test stage needed)
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
+
+        //load variables depending on AzureVars or .env
+        String instanceName = System.getenv("SN_INSTANCE");
+        if (instanceName == null) instanceName = dotenv.get("SERVICENOW_INSTANCE");
+
+        this.username = (System.getenv("SN_USER") != null)
+                ? System.getenv("SN_USER") : dotenv.get("SERVICENOW_USER");
+        this.password = (System.getenv("SN_PASS") != null)
+                ? System.getenv("SN_PASS") : dotenv.get("SERVICENOW_PASSWORD");
 
         String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
-        this.username = dotenv.get("SERVICENOW_USER");
-        this.password = dotenv.get("SERVICENOW_PASSWORD");
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
         // use PATCH-capable HTTP client

@@ -31,6 +31,7 @@ test_job:
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
+  - if: '$CI_COMMIT_BRANCH == "development"'
 
 
 docker_job:
