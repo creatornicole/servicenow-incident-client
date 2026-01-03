@@ -1,8 +1,0 @@
-.git
-.gradle
-build
-!build/libs/*.jar
-gradle
-gitlab-ci.yml
-test
-README.md
