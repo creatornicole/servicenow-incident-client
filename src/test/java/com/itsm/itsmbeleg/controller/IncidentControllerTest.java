@@ -139,7 +139,7 @@ class IncidentControllerTest {
         dto.setDescription("Test ShortDescription");
         dto.setShortDescription("Test Description");
 
-        //ExeptionPath
+        //ExceptionPath
         assertThrows(NullPointerException.class, () -> {
             incidentController.createIncident(null);
         });
