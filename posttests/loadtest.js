@@ -6,23 +6,6 @@ import { sleep } from 'k6';
  *
  * This script tests the performance of the /api/incidents endpoint by simulating multiple virtual users (VUs) sending
  * GET requests continuously for 30 seconds.
- *
- * Usage:
- * 1. Install k6: https://grafana.com/docs/k6/latest/set-up/install-k6/
- * 2. Verify Installation: k6 version
- * 3. Start ItsmBelegApplication (make sure it is running before the test)
- * 4. Change Directory into the `posttests` folder
- * 5. Run the load test
- *    5.1 Locally (without Docker):
- *        k6 run ./loadtest.js
- *    5.2 Inside a Docker container (Windows/Mac):
- *        - make sure Docker is running
- *        - run:
- *          docker run -it --rm `
- *              -e LOCAL_DOCKER=true `
- *              -e REMOTE_IP=host.docker.internal:8080
- *              -v ${PWD}:/posttests
- *              grafana/k6 run /posttests/loadtest.js
  */
 
 /*

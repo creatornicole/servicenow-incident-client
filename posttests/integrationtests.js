@@ -2,8 +2,9 @@ import http from 'k6/http'
 import { Counter } from 'k6/metrics'
 import { sleep, check as loadTestingCheck } from 'k6';
 
-// TODO: ?
-// docker run -it --rm -v $(pwd)/PostTests:/tmp/tests grafana/k6 run /tmp/tests/integrationtest.js
+/**
+ * Integration Tests
+ */
 
 /*
  * IMPORTANT: never hardcode production/staging IPs into the repository!
