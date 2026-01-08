@@ -5,46 +5,77 @@ import { sleep, check as loadTestingCheck } from 'k6';
 // TODO: ?
 // docker run -it --rm -v $(pwd)/PostTests:/tmp/tests grafana/k6 run /tmp/tests/integrationtest.js
 
-let failedTestCases = new Counter('failedTestCases');
-let remoteip = '127.0.0.0:8000';
-// TODO: remoteip von azure oder kubernetes? (ABER: nicht ins remote repo einchecken)
-// let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8000';
+/*
+ * IMPORTANT: never hardcode production/staging IPs into the repository!
+ * use environment variable instead; in CI/CD pipelines, you can set REMOTE_IP
+ * fallback to localhost for local testing if REMOTE_IP is not set
+ */
+let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
+const base_url = `http://${remoteip}/api/incidents`;
 
+let failedTestCases = new Counter('failedTestCases');
+
+// k6 test configuration
 export let options = {
     thresholds: {
+        // test fails if at least one test case failed
         failedTestCases: [{ threshold: 'count==0' }],
     },
-    iterations: 1, // einmal Funktionen testen
+    iterations: 1, // test each function one time
 }
 
-// functional check (like assert)
+// assert-like check (= verify) that counts failures
 let check = function (obj, conditionArray, tags) {
-    // loadTestingCheck führt die eigentlichen Prüfungen durch
-    // und liefert `true`, wenn alle Bedingungen erfüllt sind,
-    // oder `false`, wenn mindestens eine Bedingung fehlschlägt
+    // result is `false` if any check fails
     let result = loadTestingCheck(obj, conditionArray, tags || {});
-    // failedTestCases Counter erhöhen, wenn ein Check fehlschlägt
-    // Erklärung:
-    // - result === true  -> alles OK, Counter += 0 (keine Erhöhung)
-    // - result === false -> Fehler, Counter += 1 (Zähler steigt)
-    // Somit zählt failedTestCases immer die Anzahl fehlgeschlagener Checks
     failedTestCases.add(result ? 0 : 1);
     return result;
 }
 
+/**
+ * Integration test for full create-and-delete lifecycle:
+ * create, verify fields, delete, and confirm deletion
+ *
+ * @param json_payload json containing short_description and description for the incident
+ */
+function createAndDeleteIncident(json_payload) {
+    // CREATE
+    const params = {
+        headers: { "Content-Type": "application/json" }
+    };
+    // act: create the incident
+    let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
+    // assert: check that creation succeeded
+    check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
+
+    const incident = createRes.json();
+
+    // assert: check that incident has expected properties
+    check(incident, {
+        "incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
+        "incident has number": (i) => i.hasOwnProperty("number"),
+        "short_description matches payload": (i) => i.short_description === json_payload.short_description,
+        "description matches payload": (i) => i.description === json_payload.description
+    });
+
+    // DELETE
+    let delRes = http.del(`${base_url}?number=${incident.number}`);
+    // assert: check that deletion succeeded
+    check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
+
+    // VERIFY DELETION
+    let getRes = http.get(`${base_url}?number=${incident.number}`);
+    check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
+
+    const incidents = getRes.json();
+    check(incidents.length, { "incident no longer exists": (len) => len === 0 });
+}
+
 export default function () {
-    let res = http.get(`http://${remoteip}/api/incidents`); // TODO: adjust
+    const json_payload = {
+        short_description: "k6 test incident",
+        description: "Created via automated test"
+    };
 
-    // check for status 200: means we got a valid response
-    check(res.status, {
-       "API is working": (status) => status === 200
-    });
-
-    // verify ticket/incident length of at least > 0
-    check(res.json().length, {
-        "Got more than 1 Incident returned": (number_of_objects) => number_of_objects >= 1
-    });
-
-    // TODO: add own integration test
-
+    createAndDeleteIncident(json_payload);
 }

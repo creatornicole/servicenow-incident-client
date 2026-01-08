@@ -31,7 +31,6 @@ import { sleep } from 'k6';
  * fallback to localhost for local testing if REMOTE_IP is not set
  */
 const remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
-// Todo: Expalin why this check
 
 // decide thresholds based on environment in which load test is executed
 const isLocalExec = !__ENV.REMOTE_IP || __ENV.LOCAL_DOCKER === 'true';
@@ -41,7 +40,7 @@ const httpThreshold = isLocalExec
 
 // k6 test options
 export let options = {
-    discardResponseBody: true, // do not store the response body to save memory to improve performance
+    discardResponseBody: true, // do not store the response body to save memory and improve performance
     executor: 'constant-vus',  // keeps a fixed number of VUs running (see: https://grafana.com/docs/k6/latest/using-k6/scenarios/executors)
     vus: 3,                    // number of virtual users
     duration: '30s',           // test duration (30 seconds as per assignment)
