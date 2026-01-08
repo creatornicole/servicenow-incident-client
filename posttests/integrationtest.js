@@ -38,7 +38,7 @@ let check = function (obj, conditionArray, tags) {
  *
  * @param json_payload json containing short_description and description for the incident
  */
-function createAndDeleteIncident(json_payload) {
+function createAndDeleteIncidentTest(json_payload) {
     // CREATE
     const params = {
         headers: { "Content-Type": "application/json" }
@@ -71,11 +71,38 @@ function createAndDeleteIncident(json_payload) {
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
 }
 
+/**
+ * Integration test for get all incidents:
+ * verifies HTTP 200, response is an array, and sample incident fields if present
+ */
+function getAllIncidentsTest() {
+    let res = http.get(`${base_url}`);
+    check(res.status, { "GET all incident returned 200": (s) => s === 200 });
+
+    const incidents = res.json();
+    check(incidents, { "response is an array": (arr) => Array.isArray(arr) });
+
+    // check sample content if array not empty
+    if (incidents.length === 0) {
+        console.log("No incidents returned by the API.");
+    } else  {
+        check(incidents[0], {
+            "first incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
+            "first incident has number": (i) => i.hasOwnProperty("number"),
+            "first incident has short_description": (i) => i.hasOwnProperty("short_description")
+        });
+    }
+}
+
+/**
+ * calls test methods
+ */
 export default function () {
     const json_payload = {
         short_description: "k6 test incident",
         description: "Created via automated test"
     };
 
-    createAndDeleteIncident(json_payload);
+    createAndDeleteIncidentTest(json_payload);
+    getAllIncidentsTest()
 }
