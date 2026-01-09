@@ -60,7 +60,7 @@ function createAndDeleteIncidentTest(json_payload) {
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
     console.log("CREATE:", createRes.status, createRes.body);
-    check(createRes.status, { "incident creation returned 200": (s) => s === 201 });
+    check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
 
     const incident = createRes.json();
 
@@ -75,11 +75,11 @@ function createAndDeleteIncidentTest(json_payload) {
     // DELETE
     let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
-    check(delRes.status, { "incident deleted successfully": (s) => s === 204 });
+    check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
 
     // VERIFY DELETION
     let getRes = http.get(`${base_url}?number=${incident.number}`, params);
-    check(getRes.status, { "GET after deletion returned 200": (s) => s === 204 });
+    check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
 
     const incidents = getRes.json();
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
