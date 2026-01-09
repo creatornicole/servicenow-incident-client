@@ -47,6 +47,7 @@ function createAndDeleteIncidentTest(json_payload) {
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
+    console.log("CREATE:", createRes.status, createRes.body);
     check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
 
     const incident = createRes.json();

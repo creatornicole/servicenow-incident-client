@@ -80,8 +80,8 @@ integration_test_job:
   needs:
     - docker_job
   script:
-    - sleep 60
     - echo "sleeping..."
+    - sleep 60
     - cd posttests
     - k6 run --quiet ./integrationtests.js
   rules:
