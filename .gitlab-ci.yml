@@ -168,3 +168,4 @@ azure_job:
     - echo "restarting webapp..."
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "dev-max"'
