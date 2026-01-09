@@ -20,7 +20,7 @@ workflow:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-build_job:
+build_backend_job:
   stage: build
   image: gradle:9.1-jdk25-alpine
   script:
@@ -31,11 +31,27 @@ build_job:
       - build/libs/*.jar  #für docker
     expire_in: 1 hour
 
+build_frontend_job:
+  stage: build
+  image: node:22-alpine
+  script:
+    - cd frontend/frontendREST
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/frontendREST/dist/
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_COMMIT_BRANCH == "dev-max"'
+
 test_job:
   stage: test
   image: gradle:9.1-jdk25-alpine
   needs:
-    - build_job
+    - build_backend_job
   script:
     - gradle test --info  # prints each test class and method as it runs
   artifacts:
@@ -54,6 +70,7 @@ docker_job:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   needs:
+    - build_frontend_job
     - test_job
   script:
     # Authentifizierung für die GitLab Registry
@@ -138,6 +155,7 @@ azure_job:
           SN_INSTANCE="$MAX_SN_INSTANCE" 
           SN_USER="$MAX_SN_USERNAME" 
           SN_PASS="$MAX_SN_SECRET"
+          WEBSITES_PORT="8080"
         --only-show-errors
         --output none
     - echo "changed settings on azure..."
