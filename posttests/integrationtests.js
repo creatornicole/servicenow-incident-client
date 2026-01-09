@@ -2,7 +2,6 @@ import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 import { sleep, check as loadTestingCheck } from 'k6';
 import { b64encode } from 'k6/encoding';
-import { config } from 'https://jslib.k6.io/k6-utils/1.3.0/index.js';
 
 /**
  * Integration Tests
@@ -20,7 +19,7 @@ const username = __ENV.SN_USER
 const password = __ENV.SN_PASS
 
 if (!username || !password) {
-  throw new Error('Missing SN_USER or SN_PASS *test*');
+  throw new Error('Missing SN_USER or SN_PASS');
 }
 
 let failedTestCases = new Counter('failedTestCases');
