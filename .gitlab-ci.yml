@@ -147,7 +147,7 @@ azure_job:
     - az webapp config container set 
         --name "itsmg1beleg" 
         --resource-group "itsmg1beleg_group" 
-        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:latest"
+        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:test"
         --only-show-errors
         --output none
     - echo "changed container on azure..."
