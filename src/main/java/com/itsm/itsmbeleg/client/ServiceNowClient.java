@@ -48,7 +48,7 @@ public class ServiceNowClient {
         // load .env file if not missing (for test stage needed)
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
-        //load variables depending on AzureVars or .env
+        //load variables depending on SystemVars or .env
         String instanceName = System.getenv("SN_INSTANCE");
         if (instanceName == null) instanceName = dotenv.get("SERVICENOW_INSTANCE");
 
@@ -57,7 +57,7 @@ public class ServiceNowClient {
         this.password = (System.getenv("SN_PASS") != null)
                 ? System.getenv("SN_PASS") : dotenv.get("SERVICENOW_PASSWORD");
 
-        String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
+        String instanceUrl = "https://" + instanceName + ".service-now.com";
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
         // use PATCH-capable HTTP client

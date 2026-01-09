@@ -2,8 +2,10 @@ stages:
   - build
   - test
   - packaging
+  - post_tests
   - deployment
 
+  
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
@@ -17,6 +19,9 @@ build_job:
     paths:
       - build/libs/*.jar  #für docker
     expire_in: 1 hour
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
+      when: never
 
 test_job:
   stage: test
@@ -30,8 +35,11 @@ test_job:
       junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule"' 
+    when: never
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
+  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -41,13 +49,12 @@ docker_job:
     entrypoint: [""]
   needs:
     - build_job
-    - test_job
+    #- test_job
   script:
     # Authentifizierung für die GitLab Registry
     - mkdir -p /kaniko/.docker
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - echo "kaniko registry auth configured..."
-
     # Image bauen und pushen
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
@@ -55,9 +62,56 @@ docker_job:
       --destination "${CI_REGISTRY_IMAGE}:latest"
       --verbosity=error
     - echo "built and pushed image..."
-
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
+      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
+    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+
+
+integration_test_job:
+  stage: post_tests
+  image:
+    name: grafana/k6:latest
+    entrypoint: [""]
+  services:
+    - name: "$CI_REGISTRY_IMAGE:latest"
+      alias: app
+  variables:
+    REMOTE_IP: "app:8080"
+    SN_INSTANCE: "$MAX_SN_INSTANCE"
+    SN_USER: "$MAX_SN_USERNAME"
+    SN_PASS: "$MAX_SN_SECRET"
+  needs: []
+  script:
+    - echo "sleeping..."
+    - sleep 10
+    - k6 run --quiet ./posttests/integrationtests.js
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "integration"'
+    - when: never
+
+load_test_job:
+  stage: post_tests
+  image:
+    name: grafana/k6:latest
+    entrypoint: [""]
+  services:
+    - name: "$CI_REGISTRY_IMAGE:latest"
+      alias: app
+  variables:
+    REMOTE_IP: "app:8080"
+    SN_INSTANCE: "$MAX_SN_INSTANCE"
+    SN_USER: "$MAX_SN_USERNAME"
+    SN_PASS: "$MAX_SN_SECRET"
+  needs: []
+  script:
+    - echo "sleeping..."
+    - sleep 10
+    - k6 run --quiet ./posttests/loadtest.js
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "load"'
+    - when: never
 
 azure_job:
   stage: deployment
@@ -68,7 +122,6 @@ azure_job:
     # login auf Azure
     - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
     - echo "logged in to Azure..."
-
     # config ändern für neues image
     - az webapp config container set 
         --name "itsmg1beleg" 
@@ -77,7 +130,6 @@ azure_job:
         --only-show-errors
         --output none
     - echo "changed container on azure..."
-
     # ggf. neue creds mitgeben für instance und co.
     - az webapp config appsettings set 
         --name "itsmg1beleg" 
@@ -89,9 +141,10 @@ azure_job:
         --only-show-errors
         --output none
     - echo "changed settings on azure..."
-
     # neustarten damit es übernommen wird
     - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors --output none
     - echo "restarting webapp..."
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
+      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'

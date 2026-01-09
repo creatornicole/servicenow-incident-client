@@ -1,6 +1,7 @@
-import http from 'k6/http'
-import { Counter } from 'k6/metrics'
+import http from 'k6/http';
+import { Counter } from 'k6/metrics';
 import { sleep, check as loadTestingCheck } from 'k6';
+import { b64encode } from 'k6/encoding';
 
 /**
  * Integration Tests
@@ -13,6 +14,13 @@ import { sleep, check as loadTestingCheck } from 'k6';
  */
 let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
 const base_url = `http://${remoteip}/api/incidents`;
+
+const username = __ENV.SN_USER
+const password = __ENV.SN_PASS
+
+if (!username || !password) {
+  throw new Error('Missing SN_USER or SN_PASS');
+}
 
 let failedTestCases = new Counter('failedTestCases');
 
@@ -42,11 +50,15 @@ let check = function (obj, conditionArray, tags) {
 function createAndDeleteIncidentTest(json_payload) {
     // CREATE
     const params = {
-        headers: { "Content-Type": "application/json" }
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
+        },
     };
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
+    //console.log("CREATE:", createRes.status, createRes.body);
     check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
 
     const incident = createRes.json();
@@ -60,15 +72,19 @@ function createAndDeleteIncidentTest(json_payload) {
     });
 
     // DELETE
-    let delRes = http.del(`${base_url}?number=${incident.number}`);
+    let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
     check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
+    sleep(1);
 
     // VERIFY DELETION
-    let getRes = http.get(`${base_url}?number=${incident.number}`);
+    let getRes = http.get(`${base_url}?number=${incident.number}`, params);
     check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
+    sleep(1);
 
     const incidents = getRes.json();
+    //testausgabe
+    //console.log("Verify Body:", getRes.body);
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
 }
 
@@ -77,7 +93,13 @@ function createAndDeleteIncidentTest(json_payload) {
  * verifies HTTP 200, response is an array, and sample incident fields if present
  */
 function getAllIncidentsTest() {
-    let res = http.get(`${base_url}`);
+    const params = {
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
+        },
+    };
+    let res = http.get(`${base_url}`, params);
     check(res.status, { "GET all incident returned 200": (s) => s === 200 });
 
     const incidents = res.json();
