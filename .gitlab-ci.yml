@@ -36,7 +36,7 @@ build_frontend_job:
   image: node:22-alpine
   script:
     - cd frontend/frontendRest
-    - npm ci
+    - npm ci --quiet
     - npm run build
   artifacts:
     paths:
@@ -81,11 +81,12 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:latest"
+      --destination "${CI_REGISTRY_IMAGE}:test"   
       --verbosity=error
     - echo "built and pushed image..."
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 integration_test_job:
