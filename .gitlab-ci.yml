@@ -35,7 +35,6 @@ test_job:
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -80,7 +79,8 @@ integration_test_job:
   needs:
     - docker_job
   script:
-    - sleep 20
+    - sleep 60
+    - echo "sleeping..."
     - cd posttests
     - k6 run --quiet ./integrationtests.js
   rules:
