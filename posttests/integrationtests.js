@@ -72,6 +72,7 @@ function createAndDeleteIncidentTest(json_payload) {
     // DELETE
     let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
+    console.log("DELETE:", delRes.status, delRes.body);
     check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
 
     // VERIFY DELETION
@@ -93,6 +94,7 @@ function getAllIncidentsTest() {
         }
     };
     let res = http.get(`${base_url}`, params);
+    console.log("GETALL:", res.status, res.body);
     check(res.status, { "GET all incident returned 200": (s) => s === 200 });
 
     const incidents = res.json();
