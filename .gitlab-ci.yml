@@ -44,7 +44,6 @@ test_job:
 
 docker_job:
   stage: packaging
-  extends: .not_on_schedule
   image:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
