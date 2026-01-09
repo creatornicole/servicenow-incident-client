@@ -82,6 +82,8 @@ function createAndDeleteIncidentTest(json_payload) {
     check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
 
     const incidents = getRes.json();
+    //testausgabe
+    console.log("Verify Body:", getRes.body);
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
 }
 
