@@ -57,7 +57,7 @@ public class ServiceNowClient {
         this.password = (System.getenv("SN_PASS") != null)
                 ? System.getenv("SN_PASS") : dotenv.get("SERVICENOW_PASSWORD");
 
-        String instanceUrl = "https://" + dotenv.get("SERVICENOW_INSTANCE") + ".service-now.com";
+        String instanceUrl = "https://" + instanceName + ".service-now.com";
         this.incidentUrl = instanceUrl + "/api/now/v1/table/incident";
 
         // use PATCH-capable HTTP client
