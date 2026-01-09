@@ -76,10 +76,12 @@ function createAndDeleteIncidentTest(json_payload) {
     let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
     check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
+    sleep(1);
 
     // VERIFY DELETION
     let getRes = http.get(`${base_url}?number=${incident.number}`, params);
     check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
+    sleep(1);
 
     const incidents = getRes.json();
     //testausgabe
