@@ -76,13 +76,9 @@ integration_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs:
-    - docker_job
+  needs: []
   script:
     - sleep 10
-    #- wget -qSO- "http://app:8080/" -O - || true
-    #- wget -qSO- "http://app:8080/api" -O - || true
-    #- wget -qSO- "http://app:8080/api/incidents" -O - || true
     - cd posttests
     - k6 run --quiet integrationtests.js
   rules:
@@ -104,8 +100,7 @@ load_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs:
-    - docker_job
+  needs: []
   script:
     - echo "sleeping..."
     - sleep 10
