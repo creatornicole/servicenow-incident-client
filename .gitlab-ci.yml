@@ -7,15 +7,15 @@ stages:
 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_NAME == "weekly integration test"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "integration"'
       variables:
         RUN_INTEGRATION_TESTS: "true"
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_NAME == "weekly load test"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "load"'
       variables:
         RUN_LOAD_TESTS: "true"
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - when: always
+      when: never  
+    - when: always  
   
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -45,7 +45,7 @@ test_job:
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  - if: '$CI_COMMIT_BRANCH == "dev-max"'
+  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -54,8 +54,7 @@ docker_job:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   needs:
-    - build_job
-    #- test_job
+    - test_job
   script:
     # Authentifizierung für die GitLab Registry
     - mkdir -p /kaniko/.docker
@@ -70,7 +69,6 @@ docker_job:
     - echo "built and pushed image..."
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 integration_test_job:
