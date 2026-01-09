@@ -80,9 +80,11 @@ integration_test_job:
     - docker_job
   script:
     - sleep 10
-    - wget -qO- "http://app:8080/health" || true
+    - wget -qSO- "http://app:8080/" -O - || true
+    - wget -qSO- "http://app:8080/api" -O - || true
+    - wget -qSO- "http://app:8080/api/incidents" -O - || true
     - cd posttests
-    - k6 run integrationtests.js
+    - k6 run --quiet integrationtests.js
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "development"'
@@ -97,24 +99,21 @@ load_test_job:
   services:
     - name: "$CI_REGISTRY_IMAGE:latest"
       alias: app
-      variables:           
-        SN_INSTANCE: "$MAX_SN_INSTANCE"
-        SN_USER: "$MAX_SN_USERNAME"
-        SN_PASS: "$MAX_SN_SECRET"
   variables:
     REMOTE_IP: "app:8080"
+    SN_INSTANCE: "$MAX_SN_INSTANCE"
+    SN_USER: "$MAX_SN_USERNAME"
+    SN_PASS: "$MAX_SN_SECRET"
   needs:
     - docker_job
   script:
     - echo "sleeping..."
     - sleep 10
     - cd posttests
-    - k6 run ./loadtest.js
-    #- k6 run --quiet ./loadtest.js
+    - k6 run --quiet ./loadtest.js
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "dev-max"'
-
 
 azure_job:
   stage: deployment
