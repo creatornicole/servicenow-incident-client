@@ -15,12 +15,14 @@ import { config } from 'https://jslib.k6.io/k6-utils/1.3.0/index.js';
 let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
 const base_url = `http://${remoteip}/api/incidents`;
 
-let failedTestCases = new Counter('failedTestCases');
+const username = __ENV.SN_USER
+const password = __ENV.SN_PASS
 
-// Load .env locally if CI/CD vars not set
-const env = config();
-const username = __ENV.SN_USER || env.get('SERVICENOW_USER');
-const password = __ENV.SN_PASS || env.get('SERVICENOW_PASSWORD');
+if (!username || !password) {
+  throw new Error('Missing SN_USER or SN_PASS *test*');
+}
+
+let failedTestCases = new Counter('failedTestCases');
 
 // k6 test configuration
 export let options = {
