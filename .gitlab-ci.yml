@@ -35,7 +35,8 @@ test_job:
   stage: test
   image: gradle:9.1-jdk25-alpine
   needs:
-    - build_job
+    - job: build_job
+      optional: true
   script:
     - gradle test --info  # prints each test class and method as it runs
   artifacts:
@@ -117,7 +118,8 @@ azure_job:
   stage: deployment
   image: mcr.microsoft.com/azure-cli
   needs:
-    - docker_job
+    - job: docker_job
+      optional: true
   script:
     # login auf Azure
     - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
