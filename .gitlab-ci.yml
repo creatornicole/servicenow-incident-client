@@ -35,8 +35,7 @@ test_job:
   stage: test
   image: gradle:9.1-jdk25-alpine
   needs:
-    - job: build_job
-      optional: true
+    - build_job
   script:
     - gradle test --info  # prints each test class and method as it runs
   artifacts:
@@ -46,7 +45,7 @@ test_job:
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+  - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -118,8 +117,7 @@ azure_job:
   stage: deployment
   image: mcr.microsoft.com/azure-cli
   needs:
-    - job: docker_job
-      optional: true
+    - docker_job
   script:
     # login auf Azure
     - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
