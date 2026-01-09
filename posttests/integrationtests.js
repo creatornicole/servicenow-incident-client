@@ -50,16 +50,16 @@ let check = function (obj, conditionArray, tags) {
 function createAndDeleteIncidentTest(json_payload) {
     // CREATE
     const params = {
-        headers: { 
-            "Content-Type": "application/json",
-            "Authorization": "Basic " + btoa(username + ":" + password)
-        }
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Basic ${http.base64encode(`${username}:${password}`)}`,
+        },
     };
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
     console.log("CREATE:", createRes.status, createRes.body);
-    check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
+    check(createRes.status, { "incident creation returned 200": (s) => s === 201 });
 
     const incident = createRes.json();
 

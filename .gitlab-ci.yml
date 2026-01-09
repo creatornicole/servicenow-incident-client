@@ -80,9 +80,9 @@ integration_test_job:
     - docker_job
   script:
     - sleep 10
-    - wget -qSO- "http://app:8080/" -O - || true
-    - wget -qSO- "http://app:8080/api" -O - || true
-    - wget -qSO- "http://app:8080/api/incidents" -O - || true
+    #- wget -qSO- "http://app:8080/" -O - || true
+    #- wget -qSO- "http://app:8080/api" -O - || true
+    #- wget -qSO- "http://app:8080/api/incidents" -O - || true
     - cd posttests
     - k6 run --quiet integrationtests.js
   rules:
