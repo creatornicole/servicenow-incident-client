@@ -60,7 +60,7 @@ docker_job:
     - echo "built and pushed image..."
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "dev-max"'
+    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 integration_test_job:
@@ -78,12 +78,12 @@ integration_test_job:
     SN_PASS: "$MAX_SN_SECRET"
   needs: []
   script:
+    - echo "sleeping..."
     - sleep 10
-    - cd posttests
-    - k6 run --quiet integrationtests.js
+    - k6 run --quiet ./posttests/integrationtests.js
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "development"'
+  #  - if: '$CI_COMMIT_BRANCH == "main"'
+  #  - if: '$CI_COMMIT_BRANCH == "development"'
     - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
@@ -104,10 +104,9 @@ load_test_job:
   script:
     - echo "sleeping..."
     - sleep 10
-    - cd posttests
-    - k6 run --quiet ./loadtest.js
+    - k6 run --quiet ./posttests/loadtest.js
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+  #  - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 azure_job:

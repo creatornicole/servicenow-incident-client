@@ -85,7 +85,7 @@ function createAndDeleteIncidentTest(json_payload) {
 
     const incidents = getRes.json();
     //testausgabe
-    console.log("Verify Body:", getRes.body);
+    //console.log("Verify Body:", getRes.body);
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
 }
 
