@@ -1,0 +1,8 @@
+<div class="table">
+  <app-table-header></app-table-header>
+
+  <app-incident-row
+    *ngFor="let incident of incidents"
+    [incident]="incident">
+  </app-incident-row>
+</div>

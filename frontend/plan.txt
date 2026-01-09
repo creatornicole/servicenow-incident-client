@@ -19,3 +19,11 @@ Components create incident:
 Components edit incident:
     - dialog fenster mit eingabefeldern (gefüllt)
     - save,cancel button
+
+
+Anpassungen die noch offen sind:
+Suche so anpassen dass INC Nummern erwartet werden... und dann die Backendfunktion dazu aufgrufen wird
+Datedropdown: Gestern oder alle
+Create Incident Dialog, Edit Incident Dialog
+Material Icons
+Layout

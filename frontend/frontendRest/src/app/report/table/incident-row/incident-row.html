@@ -1,0 +1,16 @@
+<div class="table-grid incident-row">
+  <span>{{ incident.id }}</span>
+
+  <div class="title">
+    <strong>{{ incident.title }}</strong>
+    <small>{{ incident.description }}</small>
+  </div>
+
+  <app-incident-state [state]="incident.state"></app-incident-state>
+
+  <span>{{ incident.reported | date: 'yyyy-MM-dd' }}</span>
+
+  <div class="actions">
+    ✏️ 🗑
+  </div>
+</div>
