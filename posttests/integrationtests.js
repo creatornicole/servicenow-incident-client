@@ -1,6 +1,7 @@
 import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 import { sleep, check as loadTestingCheck } from 'k6';
+import { b64encode } from 'k6/encoding';
 import { config } from 'https://jslib.k6.io/k6-utils/1.3.0/index.js';
 
 /**
@@ -52,7 +53,7 @@ function createAndDeleteIncidentTest(json_payload) {
     const params = {
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Basic ${http.base64encode(`${username}:${password}`)}`,
+            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
         },
     };
     // act: create the incident
@@ -92,7 +93,7 @@ function getAllIncidentsTest() {
     const params = {
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Basic ${http.base64encode(`${username}:${password}`)}`,
+            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
         },
     };
     let res = http.get(`${base_url}`, params);

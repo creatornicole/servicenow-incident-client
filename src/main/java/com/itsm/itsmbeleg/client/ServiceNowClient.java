@@ -48,7 +48,7 @@ public class ServiceNowClient {
         // load .env file if not missing (for test stage needed)
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
 
-        //load variables depending on AzureVars or .env
+        //load variables depending on SystemVars or .env
         String instanceName = System.getenv("SN_INSTANCE");
         if (instanceName == null) instanceName = dotenv.get("SERVICENOW_INSTANCE");
 

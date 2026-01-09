@@ -24,7 +24,6 @@ const httpThreshold = isLocalExec
 // k6 test options
 export let options = {
     discardResponseBody: true, // do not store the response body to save memory and improve performance
-    executor: 'constant-vus',  // keeps a fixed number of VUs running (see: https://grafana.com/docs/k6/latest/using-k6/scenarios/executors)
     vus: 3,                    // number of virtual users
     duration: '30s',           // test duration (30 seconds as per assignment)
     gracefulStop: '60s',       // forced stop time (max time to let VUs finish)

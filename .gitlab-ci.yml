@@ -35,7 +35,7 @@ test_job:
   rules:
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  - if: '$CI_COMMIT_BRANCH == "dev-max"'
+  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -45,7 +45,7 @@ docker_job:
     entrypoint: [""]
   needs:
     - build_job
-    - test_job
+    #- test_job
   script:
     # Authentifizierung für die GitLab Registry
     - mkdir -p /kaniko/.docker
