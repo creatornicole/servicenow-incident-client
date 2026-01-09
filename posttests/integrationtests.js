@@ -1,6 +1,7 @@
-import http from 'k6/http'
-import { Counter } from 'k6/metrics'
+import http from 'k6/http';
+import { Counter } from 'k6/metrics';
 import { sleep, check as loadTestingCheck } from 'k6';
+import { config } from 'https://jslib.k6.io/k6-utils/1.3.0/index.js';
 
 /**
  * Integration Tests
@@ -15,6 +16,11 @@ let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
 const base_url = `http://${remoteip}/api/incidents`;
 
 let failedTestCases = new Counter('failedTestCases');
+
+// Load .env locally if CI/CD vars not set
+const env = config();
+const username = __ENV.SN_USER || env.get('SERVICENOW_USER');
+const password = __ENV.SN_PASS || env.get('SERVICENOW_PASSWORD');
 
 // k6 test configuration
 export let options = {
@@ -42,7 +48,10 @@ let check = function (obj, conditionArray, tags) {
 function createAndDeleteIncidentTest(json_payload) {
     // CREATE
     const params = {
-        headers: { "Content-Type": "application/json" }
+        headers: { 
+            "Content-Type": "application/json",
+            "Authorization": "Basic " + btoa(username + ":" + password)
+        }
     };
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
@@ -61,12 +70,12 @@ function createAndDeleteIncidentTest(json_payload) {
     });
 
     // DELETE
-    let delRes = http.del(`${base_url}?number=${incident.number}`);
+    let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
     check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
 
     // VERIFY DELETION
-    let getRes = http.get(`${base_url}?number=${incident.number}`);
+    let getRes = http.get(`${base_url}?number=${incident.number}`, params);
     check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
 
     const incidents = getRes.json();
@@ -78,7 +87,12 @@ function createAndDeleteIncidentTest(json_payload) {
  * verifies HTTP 200, response is an array, and sample incident fields if present
  */
 function getAllIncidentsTest() {
-    let res = http.get(`${base_url}`);
+    const params = {
+        headers: { 
+            "Authorization": "Basic " + btoa(username + ":" + password)
+        }
+    };
+    let res = http.get(`${base_url}`, params);
     check(res.status, { "GET all incident returned 200": (s) => s === 200 });
 
     const incidents = res.json();
