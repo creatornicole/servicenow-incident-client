@@ -5,6 +5,17 @@ stages:
   - post_tests
   - deployment
 
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_NAME == "weekly integration test"'
+      variables:
+        RUN_INTEGRATION_TESTS: "true"
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_PIPELINE_NAME == "weekly load test"'
+      variables:
+        RUN_LOAD_TESTS: "true"
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: always
   
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -19,9 +30,6 @@ build_job:
     paths:
       - build/libs/*.jar  #für docker
     expire_in: 1 hour
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
-      when: never
 
 test_job:
   stage: test
@@ -35,11 +43,9 @@ test_job:
       junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
-  - if: '$CI_PIPELINE_SOURCE == "schedule"' 
-    when: never
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+  - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 docker_job:
@@ -63,10 +69,8 @@ docker_job:
       --verbosity=error
     - echo "built and pushed image..."
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
-      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
-    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+    - if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
 integration_test_job:
@@ -88,8 +92,7 @@ integration_test_job:
     - sleep 10
     - k6 run --quiet ./posttests/integrationtests.js
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "integration"'
-    - when: never
+    - if: '$RUN_INTEGRATION_TESTS == "true"'
 
 load_test_job:
   stage: post_tests
@@ -110,8 +113,7 @@ load_test_job:
     - sleep 10
     - k6 run --quiet ./posttests/loadtest.js
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "load"'
-    - when: never
+    - if: '$RUN_LOAD_TESTS == "true"'
 
 azure_job:
   stage: deployment
@@ -145,6 +147,4 @@ azure_job:
     - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors --output none
     - echo "restarting webapp..."
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"' 
-      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
