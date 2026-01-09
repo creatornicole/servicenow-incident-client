@@ -31,7 +31,7 @@ build_backend_job:
       - build/libs/*.jar  #für docker
     expire_in: 1 hour
 
-bbuild_frontend_job:
+build_frontend_job:
   stage: build
   image: node:22-alpine
   script:
