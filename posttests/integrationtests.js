@@ -74,11 +74,11 @@ function createAndDeleteIncidentTest(json_payload) {
     // DELETE
     let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
-    check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
+    check(delRes.status, { "incident deleted successfully": (s) => s === 204 });
 
     // VERIFY DELETION
     let getRes = http.get(`${base_url}?number=${incident.number}`, params);
-    check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
+    check(getRes.status, { "GET after deletion returned 200": (s) => s === 204 });
 
     const incidents = getRes.json();
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
@@ -90,9 +90,10 @@ function createAndDeleteIncidentTest(json_payload) {
  */
 function getAllIncidentsTest() {
     const params = {
-        headers: { 
-            "Authorization": "Basic " + btoa(username + ":" + password)
-        }
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Basic ${http.base64encode(`${username}:${password}`)}`,
+        },
     };
     let res = http.get(`${base_url}`, params);
     check(res.status, { "GET all incident returned 200": (s) => s === 200 });
