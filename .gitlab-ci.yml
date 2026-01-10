@@ -46,12 +46,9 @@ build_backend_job:
       optional: true
   script:
     - gradle --version
-    - echo "=== Checking for frontend ==="
-    - ls -la frontend/frontendRest/dist/ || echo "dist/ not found"
-    - ls -la frontend/frontendRest/dist/frontendRest/ || echo "frontendRest/ not found"
     - echo "=== Copying frontend ==="
     - mkdir -p src/main/resources/static
-    - cp -rv frontend/frontendRest/dist/frontendRest/* src/main/resources/static/
+    - cp -rv frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/
     - echo "=== Verifying copy ==="
     - ls -la src/main/resources/static/
     - |
