@@ -46,8 +46,16 @@ build_backend_job:
       optional: true
   script:
     - gradle --version
+    - echo "=== Checking for frontend ==="
+    - ls -la frontend/frontendRest/dist/ || echo "dist/ not found"
+    - ls -la frontend/frontendRest/dist/frontendRest/ || echo "frontendRest/ not found"
+    - echo "=== Copying frontend ==="
     - mkdir -p src/main/resources/static
-    - cp -r frontend/frontendRest/dist/frontendRest/* src/main/resources/static/ 2>/dev/null || echo "No frontend"
+    - cp -rv frontend/frontendRest/dist/frontendRest/* src/main/resources/static/
+    - echo "=== Verifying copy ==="
+    - ls -la src/main/resources/static/
+    - test -f src/main/resources/static/index.html || (echo "ERROR: index.html not found!" && exit 1)
+    - echo "=== Building backend ==="
     - gradle clean build -x test
   artifacts:
     paths:
