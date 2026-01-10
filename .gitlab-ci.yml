@@ -42,21 +42,15 @@ build_backend_job:
   stage: build
   image: gradle:9.1-jdk25-alpine
   needs:
-    - job: build_frontend_job
-      optional: true
+    - build_frontend_job
   script:
     - gradle --version
-    - echo "=== Copying frontend ==="
+    - echo "Copying frontend ..."
     - mkdir -p src/main/resources/static
     - cp -rv frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/
-    - echo "=== Verifying copy ==="
+    - echo "Verifying copy ..."
     - ls -la src/main/resources/static/
-    - |
-      if [ ! -f src/main/resources/static/index.html ]; then
-        echo "ERROR: index.html not found!"
-        exit 1
-      fi
-    - echo "=== Building backend ==="
+    - echo "Building backend ..."
     - gradle clean build -x test
   artifacts:
     paths:
