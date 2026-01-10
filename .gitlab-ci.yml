@@ -42,11 +42,24 @@ build_backend_job:
   stage: build
   image: gradle:9.1-jdk25-alpine
   needs:
-    - build_frontend_job 
+    - build_frontend_job
   script:
     - gradle --version
-    - mkdir -p src/main/resources/static
-    - cp -r frontend/frontendRest/dist/frontendRest/* src/main/resources/static/
+    - |
+      if [ -d "frontend/frontendRest/dist/frontendRest" ]; then
+        echo "=== Integrating frontend into backend ==="
+        mkdir -p src/main/resources/static
+        # Versuche erst browser/ Unterordner (Angular 17+), dann direkt
+        if [ -d "frontend/frontendRest/dist/frontendRest/browser" ]; then
+          cp -r frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/
+        else
+          cp -r frontend/frontendRest/dist/frontendRest/* src/main/resources/static/
+        fi
+        echo "=== Copied frontend files ==="
+        ls -la src/main/resources/static/
+      else
+        echo "=== No frontend found, building backend only ==="
+      fi
     - gradle clean build -x test
   artifacts:
     paths:
@@ -77,8 +90,6 @@ docker_job:
     entrypoint: [""]
   needs:
     - build_backend_job
-    - build_frontend_job
-    #- test_job
   script:
     # Authentifizierung für die GitLab Registry
     - mkdir -p /kaniko/.docker
