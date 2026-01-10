@@ -1,13 +1,14 @@
 package com.itsm.itsmbeleg.controller;
 
+import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-@Controller  // ← Kein "Rest"!
-public class SpaController {
+@Controller
+public class SpaController implements ErrorController {
     
-    @GetMapping(value = {"/{path:^(?!api|assets).*}/**", "/{path:^(?!api|assets).*}"})
-    public String forward() {
+    @RequestMapping("/error")
+    public String handleError() {
         return "forward:/index.html";
     }
 }
