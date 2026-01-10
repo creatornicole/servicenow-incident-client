@@ -20,17 +20,6 @@ workflow:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-build_backend_job:
-  stage: build
-  image: gradle:9.1-jdk25-alpine
-  script:
-    - gradle --version
-    - gradle clean build -x test
-  artifacts:
-    paths:
-      - build/libs/*.jar  #für docker
-    expire_in: 1 hour
-
 build_frontend_job:
   stage: build
   image: node:22-alpine
