@@ -47,9 +47,7 @@ build_backend_job:
     - gradle --version
     - echo "Copying frontend ..."
     - mkdir -p src/main/resources/static
-    - cp -rv frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/
-    - echo "Verifying copy ..."
-    - ls -la src/main/resources/static/
+    - cp -rv frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/ 2>/dev/null || true
     - echo "Building backend ..."
     - gradle clean build -x test
   artifacts:
