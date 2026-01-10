@@ -1,14 +1,13 @@
 package com.itsm.itsmbeleg.controller;
 
-import org.springframework.boot.web.servlet.error.ErrorController;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
-public class SpaController implements ErrorController {
+public class SpaController {
     
-    @RequestMapping("/error")
-    public String handleError() {
+    @RequestMapping(value = "/{path:[^\\.]*}")
+    public String redirect() {
         return "forward:/index.html";
     }
 }
