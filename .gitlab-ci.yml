@@ -54,7 +54,11 @@ build_backend_job:
     - cp -rv frontend/frontendRest/dist/frontendRest/* src/main/resources/static/
     - echo "=== Verifying copy ==="
     - ls -la src/main/resources/static/
-    - test -f src/main/resources/static/index.html || (echo "ERROR: index.html not found!" && exit 1)
+    - |
+      if [ ! -f src/main/resources/static/index.html ]; then
+        echo "ERROR: index.html not found!"
+        exit 1
+      fi
     - echo "=== Building backend ==="
     - gradle clean build -x test
   artifacts:
