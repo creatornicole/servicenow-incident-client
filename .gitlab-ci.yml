@@ -80,10 +80,6 @@ docker_job:
   needs:
     - build_backend_job
   script:
-    # Authentifizierung für die GitLab Registry
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - echo "kaniko registry auth configured..."
     # Image bauen und pushen
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
