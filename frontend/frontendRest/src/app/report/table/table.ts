@@ -1,35 +1,24 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { IncidentService } from '../../shared/services/incident.service';
+import { Incident } from '../../shared/models/incident.model';
+import { CommonModule } from '@angular/common';
 import { TableHeader } from './table-header/table-header';
 import { IncidentRow } from './incident-row/incident-row';
-import { IncidentService } from '../../shared/services/incident.service';
-import { CommonModule } from '@angular/common';
-import { Incident } from '../../shared/models/incident.model';
+import { Observable, map } from 'rxjs';
 
 @Component({
   selector: 'app-table',
-  imports: [TableHeader, IncidentRow, CommonModule],
+  standalone: true,
+  imports: [CommonModule, TableHeader, IncidentRow],
   templateUrl: './table.html',
   styleUrl: './table.css',
 })
-export class Table implements OnInit {
+export class Table {
   @Input() searchTerm = '';
 
-  incidents: Incident[] = [];
-  filtered: Incident[] = [];
+  incidents$!: Observable<Incident[]>;
 
-  constructor(private incidentService: IncidentService) {}
-
-  ngOnInit() {
-    this.loadIncidents();
+  constructor(private incidentService: IncidentService) {
+    this.incidents$ = this.incidentService.getAll();
   }
-
-  loadIncidents() {
-  this.incidentService.getAll().subscribe(data => {
-    console.log('INCIDENTS FROM BACKEND:', data);
-
-    this.incidents = data;
-    this.filtered = data;
-  });
-  }
-
 }
