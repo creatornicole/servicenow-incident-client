@@ -1,15 +1,14 @@
 import { Component, Input } from '@angular/core';
-import { INCIDENTS, Incident } from '../mock/incidents.mock';
-import { IncidentState } from './incident-state/incident-state';
+import { Incident } from '../../../shared/models/incident.model';
 import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-incident-row',
   standalone: true,
-  imports: [IncidentState, DatePipe],
+  imports: [DatePipe],
   templateUrl: './incident-row.html',
   styleUrl: './incident-row.css',
 })
 export class IncidentRow {
-    @Input() incident!: Incident;
+  @Input() incident!: Incident;
 }

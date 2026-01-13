@@ -1,8 +1,9 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { INCIDENTS, Incident } from './mock/incidents.mock';
+import { Component, Input, OnInit } from '@angular/core';
 import { TableHeader } from './table-header/table-header';
 import { IncidentRow } from './incident-row/incident-row';
+import { IncidentService } from '../../shared/services/incident.service';
 import { CommonModule } from '@angular/common';
+import { Incident } from '../../shared/models/incident.model';
 
 @Component({
   selector: 'app-table',
@@ -10,23 +11,25 @@ import { CommonModule } from '@angular/common';
   templateUrl: './table.html',
   styleUrl: './table.css',
 })
-export class Table implements OnChanges {
+export class Table implements OnInit {
   @Input() searchTerm = '';
 
-  incidents: Incident[] = INCIDENTS;
-  filtered: Incident[] = INCIDENTS;
+  incidents: Incident[] = [];
+  filtered: Incident[] = [];
 
-  ngOnChanges() {
-    this.applyFilter();
+  constructor(private incidentService: IncidentService) {}
+
+  ngOnInit() {
+    this.loadIncidents();
   }
 
-  applyFilter() {
-    const term = this.searchTerm.toLowerCase();
+  loadIncidents() {
+  this.incidentService.getAll().subscribe(data => {
+    console.log('INCIDENTS FROM BACKEND:', data);
 
-    this.filtered = this.incidents.filter(i =>
-      i.id.toLowerCase().includes(term) ||
-      i.title.toLowerCase().includes(term) ||
-      i.description.toLowerCase().includes(term)
-    );
-  }
+    this.incidents = data;
+    this.filtered = data;
+  });
+}
+
 }

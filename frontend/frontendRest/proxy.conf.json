@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "http://localhost:8080",
+    "target": "https://itsmg1beleg-fyb6b2fga6cwdech.italynorth-01.azurewebsites.net",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"

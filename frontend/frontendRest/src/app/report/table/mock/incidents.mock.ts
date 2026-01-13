@@ -27,5 +27,19 @@ export const INCIDENTS: Incident[] = [
     description: 'User können sich nicht anmelden',
     state: 'RESOLVED',
     reported: new Date('2025-12-08')
+  },
+  {
+    id: 'INC-003',
+    title: 'Login nicht möglich',
+    description: 'User können sich nicht anmelden',
+    state: 'RESOLVED',
+    reported: new Date('2025-12-08')
+  },
+  {
+    id: 'INC-003',
+    title: 'Login nicht möglich',
+    description: 'User können sich nicht anmelden',
+    state: 'RESOLVED',
+    reported: new Date('2025-12-08')
   }
 ];
