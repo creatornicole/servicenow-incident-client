@@ -30,6 +30,6 @@ export class Table implements OnInit {
     this.incidents = data;
     this.filtered = data;
   });
-}
+  }
 
 }
