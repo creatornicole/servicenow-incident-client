@@ -26,7 +26,7 @@ td {
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 14px;
   cursor: pointer;
 }
 
@@ -35,4 +35,8 @@ td {
   grid-template-columns: 120px 1fr 140px 140px 80px;
   align-items: center;
   column-gap: 12px;
+}
+
+.delete {
+  filter: invert(17%) sepia(96%) saturate(7484%) hue-rotate(357deg);
 }
