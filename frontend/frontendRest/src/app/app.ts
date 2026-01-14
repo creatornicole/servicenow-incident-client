@@ -6,6 +6,7 @@ import { Searchbar } from './report/searchbar/searchbar';
 import { Report } from './report/report';
 import { CommonModule } from '@angular/common';
 import { CreateIncidentDialog } from './create-incident-dialog/create-incident-dialog';
+import { IncidentService } from './shared/services/incident.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ import { CreateIncidentDialog } from './create-incident-dialog/create-incident-d
 })
 export class App {
   protected readonly title = signal('frontendRest');
+  constructor(private incidentService: IncidentService) {}
 
   showDialog = false;
 
@@ -26,8 +28,11 @@ export class App {
     this.showDialog = false;
   }
 
-  handleSubmit(data: any) {
-    console.log('NEW INCIDENT:', data);
-    this.closeDialog();
+  handleSubmit(data: { shortDescription: string; description: string }) {
+    this.incidentService.createIncident(data)
+      .subscribe(created => {
+        this.closeDialog();
+        this.incidentService.addIncident(created);
+      });
   }
 }

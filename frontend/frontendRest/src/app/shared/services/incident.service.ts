@@ -1,15 +1,39 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { Incident } from '../models/incident.model';
 
 @Injectable({ providedIn: 'root' })
 export class IncidentService {
-  private readonly baseUrl = '/api/incidents';
+  private incidents$ = new BehaviorSubject<Incident[]>([]);
 
   constructor(private http: HttpClient) {}
 
-  getAll(): Observable<Incident[]> {
-    return this.http.get<Incident[]>(this.baseUrl);
+  /** INITIAL LOAD */
+  loadAll() {
+    this.http.get<Incident[]>('/api/incidents')
+      .subscribe(data => this.incidents$.next(data));
+  }
+
+  /** STREAM FÜR TABLE */
+  getIncidents() {
+    return this.incidents$.asObservable();
+  }
+
+  /** CREATE INCIDENT */
+  createIncident(payload: {
+  shortDescription: string;
+  description: string;
+}) {
+  return this.http.post<Incident>('/api/incidents', {
+    short_description: payload.shortDescription,
+    description: payload.description
+  });
+}
+
+  /** ADD TO TABLE */
+  addIncident(incident: Incident) {
+    const current = this.incidents$.value;
+    this.incidents$.next([incident, ...current]);
   }
 }

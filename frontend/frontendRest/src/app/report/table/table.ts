@@ -1,24 +1,24 @@
-import { Component, Input } from '@angular/core';
-import { IncidentService } from '../../shared/services/incident.service';
-import { Incident } from '../../shared/models/incident.model';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TableHeader } from './table-header/table-header';
+import { IncidentService } from '../../shared/services/incident.service';
 import { IncidentRow } from './incident-row/incident-row';
-import { Observable, map } from 'rxjs';
+import { TableHeader } from './table-header/table-header';
+import { Observable } from 'rxjs';
+import { Incident } from '../../shared/models/incident.model';
 
 @Component({
   selector: 'app-table',
   standalone: true,
   imports: [CommonModule, TableHeader, IncidentRow],
   templateUrl: './table.html',
-  styleUrl: './table.css',
 })
-export class Table {
-  @Input() searchTerm = '';
-
+export class Table implements OnInit {
   incidents$!: Observable<Incident[]>;
 
-  constructor(private incidentService: IncidentService) {
-    this.incidents$ = this.incidentService.getAll();
+  constructor(private incidentService: IncidentService) {}
+
+  ngOnInit() {
+    this.incidentService.loadAll();
+    this.incidents$ = this.incidentService.getIncidents();
   }
 }
