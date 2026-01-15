@@ -26,6 +26,3 @@ Suche so anpassen dass INC Nummern erwartet werden... und  die Backendfunktion d
 Datedropdown: Gestern oder alle
 Edit Incident Dialog
 State übersetzen + Dropdown
-
-State in Popup integrieren
-Pflichtfelder festlöegen

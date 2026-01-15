@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { INCIDENT_STATES } from '../shared/models/incident.state';
 
 @Component({
   selector: 'app-create-incident-dialog',
@@ -24,6 +25,11 @@ export class CreateIncidentDialog {
   }
 
   onSubmit() {
+    if (!this.shortDescription.trim() || !this.description.trim()) {
+      alert('Bitte alle Pflichtfelder ausfüllen.');
+      return;
+    }
+
     this.submit.emit({
       shortDescription: this.shortDescription,
       description: this.description,

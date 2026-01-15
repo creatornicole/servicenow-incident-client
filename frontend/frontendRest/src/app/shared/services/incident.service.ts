@@ -21,15 +21,15 @@ export class IncidentService {
   }
 
   /** CREATE INCIDENT */
-  createIncident(payload: {
+createIncident(payload: {
   shortDescription: string;
   description: string;
-}) {
+  }) {
   return this.http.post<Incident>('/api/incidents', {
     short_description: payload.shortDescription,
-    description: payload.description
+    description: payload.description,
   });
-}
+  }
 
   /** ADD TO TABLE */
   addIncident(incident: Incident) {
@@ -51,6 +51,4 @@ export class IncidentService {
       { responseType: 'text' }
     );
   }
-
-
 }
