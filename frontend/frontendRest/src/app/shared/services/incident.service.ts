@@ -51,4 +51,14 @@ createIncident(payload: {
       { responseType: 'text' }
     );
   }
+
+  loadByDateRange() {
+  this.http
+    .get<Incident[]>('/api/incidents', {
+      params: {
+        dateRange: 'true'
+      }
+    })
+    .subscribe(data => this.incidents$.next(data));
+}
 }

@@ -23,7 +23,5 @@ Components edit incident:
 
 Anpassungen die noch offen sind:
 Suche so anpassen dass INC Nummern erwartet werden... und  die Backendfunktion dazu aufgrufen wird
-Datedropdown: Gestern oder alle
 Edit Incident Dialog
-
-State übersetzen + Dropdown
+Dropdown State

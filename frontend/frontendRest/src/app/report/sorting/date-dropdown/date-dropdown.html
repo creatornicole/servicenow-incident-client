@@ -1,4 +1,4 @@
-<select class="dropdown">
-  <option value="">All Data</option>
-  <option value="asc">From yesterday to now</option>
+<select class="dropdown" (change)="onDateFilterChange($event)">
+  <option value="all">All</option>
+  <option value="yesterday">From yesterday to now</option>
 </select>
