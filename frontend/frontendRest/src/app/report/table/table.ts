@@ -21,4 +21,20 @@ export class Table implements OnInit {
     this.incidentService.loadAll();
     this.incidents$ = this.incidentService.getIncidents();
   }
+
+  onDeleteIncident(number: string) {
+  if (!confirm(`Incident ${number} wirklich löschen?`)) {
+    return;
+  }
+
+  this.incidentService.deleteIncident(number).subscribe({
+    next: () => {
+      this.incidentService.removeIncident(number);
+    },
+    error: () => {
+      alert('Löschen fehlgeschlagen');
+    }
+  });
+}
+
 }

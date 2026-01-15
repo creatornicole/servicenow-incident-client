@@ -36,4 +36,21 @@ export class IncidentService {
     const current = this.incidents$.value;
     this.incidents$.next([incident, ...current]);
   }
+
+  removeIncident(number: string) {
+  const current = this.incidents$.value;
+  const updated = current.filter(
+    (i: Incident) => i.number !== number
+  );
+  this.incidents$.next(updated);
+  }
+
+  deleteIncident(number: string) {
+    return this.http.delete(
+      `/api/incidents?number=${number}`,
+      { responseType: 'text' }
+    );
+  }
+
+
 }

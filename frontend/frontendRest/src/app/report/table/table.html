@@ -3,6 +3,7 @@
 
   <app-incident-row
     *ngFor="let incident of incidents$ | async"
-    [incident]="incident">
+    [incident]="incident"
+    (delete)="onDeleteIncident($event)">
   </app-incident-row>
 </div>

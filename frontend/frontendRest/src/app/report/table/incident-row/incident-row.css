@@ -36,7 +36,3 @@ td {
   align-items: center;
   column-gap: 12px;
 }
-
-.delete {
-  filter: invert(17%) sepia(96%) saturate(7484%) hue-rotate(357deg);
-}
