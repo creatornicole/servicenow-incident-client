@@ -29,10 +29,11 @@ public class IncidentController {
             @RequestParam(name="number", required = false) String number,
             @RequestParam(name="state", required = false) String state,
             @RequestParam(name="from", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            // e.g.: /api/incidents?from=2025-07-23T13:00:00&to=2027-06-23T19:00:00
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) // yyyy-MM-ddTHH:mm:ss
             LocalDateTime from,
             @RequestParam(name="to", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) // yyyy-MM-ddTHH:mm:ss
             LocalDateTime to,
             @RequestParam(name="dateRange", defaultValue = "false")
             boolean dateRange
