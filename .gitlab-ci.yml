@@ -24,6 +24,7 @@ build_frontend_job:
   rules:
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
     when: never
+  - when: on_success
 
 
 build_backend_job:
@@ -45,6 +46,7 @@ build_backend_job:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
+    - when: on_success
 
 
 test_job:
