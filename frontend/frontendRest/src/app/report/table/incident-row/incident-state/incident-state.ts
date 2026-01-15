@@ -10,9 +10,9 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./incident-state.css'],
 })
 export class IncidentState {
-  @Input() state!: string; // <--- String vom Backend
+  @Input() state!: string; 
 
-  // Mapping als Zahl → Text
+  // Mapping als Zahl -> Text
   stateMapping: { [key: number]: string } = {
     1: 'New',
     2: 'In Progress',
@@ -23,7 +23,7 @@ export class IncidentState {
   };
 
   get stateName(): string {
-    const num = Number(this.state); // String → Zahl
+    const num = Number(this.state); 
     return this.stateMapping[num] || 'Unknown';
   }
 
