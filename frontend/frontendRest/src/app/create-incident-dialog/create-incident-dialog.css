@@ -41,6 +41,8 @@ textarea {
   background: #2563eb;
   color: white;
   border: none;
+    font-size: 14px;
+
   padding: 6px 14px;
   border-radius: 6px;
 }
@@ -49,5 +51,6 @@ textarea {
   background: transparent;
   border: 1px solid #ccc;
   padding: 6px 14px;
+  font-size: 14px;
   border-radius: 6px;
 }
