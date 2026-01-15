@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Incident } from '../../../shared/models/incident.model';
-import { DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
+import { IncidentState } from './incident-state/incident-state';
 
 @Component({
   selector: 'app-incident-row',
   standalone: true,
-  imports: [DatePipe],
+  imports: [CommonModule, IncidentState],
   templateUrl: './incident-row.html',
-  styleUrl: './incident-row.css',
+  styleUrls: ['./incident-row.css'],
 })
 export class IncidentRow {
   @Input() incident!: Incident;
