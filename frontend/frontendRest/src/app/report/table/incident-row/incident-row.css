@@ -1,0 +1,84 @@
+td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.description {
+  font-size: 12px;
+  color: #777;
+}
+
+.incident-row {
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+}
+
+.title small {
+  color: #888;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.table-grid {
+  display: grid;
+  grid-template-columns: 120px 1fr 140px 140px 80px;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Hover für BEIDE Buttons */
+.icon-btn:hover {
+  background-color: #e5e7eb; /* dunkelgrau */
+}
+
+/* Delete Button */
+.icon-btn.delete {
+  color: #dc2626; /* rot */
+}
+
+/* Optional: beim Hover etwas dunkler */
+.icon-btn.delete:hover {
+  color: #b91c1c;
+}
+
+/* Edit Button (falls vorhanden) */
+.icon-btn.edit {
+  color: #374151; /* dunkelgrau */
+}
+
+.icon-btn:focus {
+  outline: none;
+}
+
+.des{
+  color: rgb(152, 152, 152);
+}
+
+.sdes {
+  color: #000000;
+}

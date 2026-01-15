@@ -1,0 +1,22 @@
+<div class="backdrop">
+  <div class="dialog">
+
+    <h2>Report Incident</h2>
+
+    <label>
+      Short Description
+      <input type="text" [(ngModel)]="shortDescription" />
+    </label>
+
+    <label>
+      Description
+      <textarea rows="5" [(ngModel)]="description"></textarea>
+    </label>
+
+    <div class="actions">
+      <button class="cancel" (click)="onCancel()">Cancel</button>
+      <button class="save" (click)="onSubmit()">Save</button>
+    </div>
+
+  </div>
+</div>

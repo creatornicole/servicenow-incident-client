@@ -4,39 +4,56 @@ stages:
   - packaging
   - post_tests
   - deployment
-
-workflow:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "integration"'
-      variables:
-        RUN_INTEGRATION_TESTS: "true"
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "load"'
-      variables:
-        RUN_LOAD_TESTS: "true"
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never  
-    - when: always  
   
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-build_job:
+build_frontend_job:
+  stage: build
+  image: node:22-alpine
+  script:
+    - cd frontend/frontendRest
+    - npm ci --quiet
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/frontendRest/dist/
+      - frontend/frontendRest/package.json
+      - frontend/frontendRest/package-lock.json
+    expire_in: 1 hour
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    when: never
+  - when: on_success
+
+
+build_backend_job:
   stage: build
   image: gradle:9.1-jdk25-alpine
+  needs:
+    - build_frontend_job
   script:
     - gradle --version
+    - echo "Copying frontend ..."
+    - mkdir -p src/main/resources/static
+    - cp -rv frontend/frontendRest/dist/frontendRest/browser/* src/main/resources/static/ 2>/dev/null 1>/dev/null || true
+    - echo "Building backend ..."
     - gradle clean build -x test
   artifacts:
     paths:
-      - build/libs/*.jar  #für docker
+      - build/libs/*.jar
     expire_in: 1 hour
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - when: on_success
+
 
 test_job:
   stage: test
   image: gradle:9.1-jdk25-alpine
   needs:
-    - job: build_job
-      optional: true
+    - build_backend_job
   script:
     - gradle test --info  # prints each test class and method as it runs
   artifacts:
@@ -44,9 +61,11 @@ test_job:
       junit: build/test-results/test/*.xml  # collect JUnit XML test reports to appear in pipeline Tests tab in Gitlab
     expire_in: 1 week # keep reports for 1 week before automatically deleting them
   rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    when: never
   - if: '$CI_COMMIT_BRANCH == "main"'
   - if: '$CI_COMMIT_BRANCH == "development"'
-  #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+
 
 
 docker_job:
@@ -55,21 +74,22 @@ docker_job:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   needs:
-    - test_job
+    - build_backend_job
   script:
-    # Authentifizierung für die GitLab Registry
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - echo "kaniko registry auth configured..."
     # Image bauen und pushen
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:latest"
+      --destination "${CI_REGISTRY_IMAGE}:test"   
       --verbosity=error
     - echo "built and pushed image..."
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+
 
 
 integration_test_job:
@@ -91,7 +111,9 @@ integration_test_job:
     - sleep 10
     - k6 run --quiet ./posttests/integrationtests.js
   rules:
-    - if: '$RUN_INTEGRATION_TESTS == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "integration"'
+      when: on_success
+    - when: never
 
 load_test_job:
   stage: post_tests
@@ -112,14 +134,16 @@ load_test_job:
     - sleep 10
     - k6 run --quiet ./posttests/loadtest.js
   rules:
-    - if: '$RUN_LOAD_TESTS == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "load"'
+      when: on_success
+    - when: never
+
 
 azure_job:
   stage: deployment
   image: mcr.microsoft.com/azure-cli
   needs:
-    - job: docker_job
-      optional: true
+    - docker_job
   script:
     # login auf Azure
     - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
@@ -128,7 +152,7 @@ azure_job:
     - az webapp config container set 
         --name "itsmg1beleg" 
         --resource-group "itsmg1beleg_group" 
-        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:latest"
+        --docker-custom-image-name "${CI_REGISTRY_IMAGE}:test"
         --only-show-errors
         --output none
     - echo "changed container on azure..."
@@ -140,6 +164,7 @@ azure_job:
           SN_INSTANCE="$MAX_SN_INSTANCE" 
           SN_USER="$MAX_SN_USERNAME" 
           SN_PASS="$MAX_SN_SECRET"
+          WEBSITES_PORT="8080"
         --only-show-errors
         --output none
     - echo "changed settings on azure..."
@@ -147,4 +172,7 @@ azure_job:
     - az webapp restart --name "itsmg1beleg" --resource-group "itsmg1beleg_group" --only-show-errors --output none
     - echo "restarting webapp..."
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
