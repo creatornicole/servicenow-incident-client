@@ -12,4 +12,8 @@ export class Stats {
   open = 20;
   inProgress = 20;
   resolved = 20;
+  canceled = 20;
+  closed = 20;
+  onHold = 20;
+  new = 20;
 }
