@@ -2,7 +2,8 @@
   <app-table-header></app-table-header>
 
   <app-incident-row
-    *ngFor="let incident of incidents"
-    [incident]="incident">
+    *ngFor="let incident of incidents$ | async"
+    [incident]="incident"
+    (delete)="onDeleteIncident($event)">
   </app-incident-row>
 </div>

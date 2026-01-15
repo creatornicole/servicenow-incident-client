@@ -22,8 +22,7 @@ Components edit incident:
 
 
 Anpassungen die noch offen sind:
-Suche so anpassen dass INC Nummern erwartet werden... und dann die Backendfunktion dazu aufgrufen wird
+Suche so anpassen dass INC Nummern erwartet werden... und  die Backendfunktion dazu aufgrufen wird
 Datedropdown: Gestern oder alle
-Create Incident Dialog, Edit Incident Dialog
-Material Icons
-Layout
+Edit Incident Dialog
+State übersetzen + Dropdown

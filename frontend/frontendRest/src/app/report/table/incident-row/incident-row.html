@@ -1,16 +1,21 @@
 <div class="table-grid incident-row">
-  <span>{{ incident.id }}</span>
-
-  <div class="title">
-    <strong>{{ incident.title }}</strong>
-    <small>{{ incident.description }}</small>
+  <div>{{ incident.number }}</div>
+  <div>
+    <p class="sdes">{{ incident.short_description }}</p>
+    <p class="des">{{ incident.description }}</p>
   </div>
-
-  <app-incident-state [state]="incident.state"></app-incident-state>
-
-  <span>{{ incident.reported | date: 'yyyy-MM-dd' }}</span>
+  <div>{{ incident.state }}</div>
+  <div>{{ incident.sys_created_on | date:'yyyy-MM-dd' }}</div>
 
   <div class="actions">
-    ✏️ 🗑
+    <button class="icon-btn">
+      <img src="icons/edit.svg" alt="Bearbeiten">
+    </button>
+
+    <button class="icon-btn delete" (click)="deleteIncident()">
+      <img class="delete" src="icons/delete.svg" alt="Löschen">
+    </button>
   </div>
 </div>
+
+ 

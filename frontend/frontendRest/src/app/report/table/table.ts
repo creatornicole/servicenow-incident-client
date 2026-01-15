@@ -1,32 +1,40 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { INCIDENTS, Incident } from './mock/incidents.mock';
-import { TableHeader } from './table-header/table-header';
-import { IncidentRow } from './incident-row/incident-row';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { IncidentService } from '../../shared/services/incident.service';
+import { IncidentRow } from './incident-row/incident-row';
+import { TableHeader } from './table-header/table-header';
+import { Observable } from 'rxjs';
+import { Incident } from '../../shared/models/incident.model';
 
 @Component({
   selector: 'app-table',
-  imports: [TableHeader, IncidentRow, CommonModule],
+  standalone: true,
+  imports: [CommonModule, TableHeader, IncidentRow],
   templateUrl: './table.html',
-  styleUrl: './table.css',
 })
-export class Table implements OnChanges {
-  @Input() searchTerm = '';
+export class Table implements OnInit {
+  incidents$!: Observable<Incident[]>;
 
-  incidents: Incident[] = INCIDENTS;
-  filtered: Incident[] = INCIDENTS;
+  constructor(private incidentService: IncidentService) {}
 
-  ngOnChanges() {
-    this.applyFilter();
+  ngOnInit() {
+    this.incidentService.loadAll();
+    this.incidents$ = this.incidentService.getIncidents();
   }
 
-  applyFilter() {
-    const term = this.searchTerm.toLowerCase();
-
-    this.filtered = this.incidents.filter(i =>
-      i.id.toLowerCase().includes(term) ||
-      i.title.toLowerCase().includes(term) ||
-      i.description.toLowerCase().includes(term)
-    );
+  onDeleteIncident(number: string) {
+  if (!confirm(`Incident ${number} wirklich löschen?`)) {
+    return;
   }
+
+  this.incidentService.deleteIncident(number).subscribe({
+    next: () => {
+      this.incidentService.removeIncident(number);
+    },
+    error: () => {
+      alert('Löschen fehlgeschlagen');
+    }
+  });
+}
+
 }

@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-header',
@@ -8,24 +7,9 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
   styleUrls: ['./header.css']
 })
 export class Header {
-  private apiUrl = '/api/incidents';
-  
-  constructor(private http: HttpClient) { }
+  @Output() reportIncident = new EventEmitter<void>();
 
-  onReportIncident() {
-    const incidentRequest = {
-      shortDescription: "ETSTTESTETSETSETSTETSETSE",
-      description: "das ist ein toller test",
-      state: "1"
-    };
-
-    this.http.post(this.apiUrl, incidentRequest).subscribe({
-      next: (response: any) => {
-        console.log('Incident erfolgreich erstellt:', response);
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error('Fehler beim Erstellen des Incidents:', error);
-      }
-    });
+  onReportClick() {
+    this.reportIncident.emit();
   }
 }
