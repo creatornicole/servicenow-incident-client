@@ -1,8 +1,8 @@
 <div class="table-grid incident-row">
   <div>{{ incident.number }}</div>
   <div>
-    <strong>{{ incident.short_description }}</strong>
-    <p>{{ incident.description }}</p>
+    <p class="sdes">{{ incident.short_description }}</p>
+    <p class="des">{{ incident.description }}</p>
   </div>
   <div>{{ incident.state }}</div>
   <div>{{ incident.sys_created_on | date:'yyyy-MM-dd' }}</div>

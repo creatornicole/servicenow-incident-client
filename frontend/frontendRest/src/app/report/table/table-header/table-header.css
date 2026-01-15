@@ -1,9 +1,9 @@
 .table-header {
   font-weight: 600;
-  color: #666;
   border-bottom: 1px solid #eee;
   padding-bottom: 8px;
   margin-bottom: 8px;
+  font-size: 18px;
 }
 
 
