@@ -61,4 +61,13 @@ createIncident(payload: {
     })
     .subscribe(data => this.incidents$.next(data));
 }
+
+loadByState(state: string) {
+  this.http.get<Incident[]>('/api/incidents', {
+    params: { state }
+  }).subscribe(data => {
+    this.incidents$.next(data);
+  });
+}
+
 }
