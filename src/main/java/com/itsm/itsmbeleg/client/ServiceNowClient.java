@@ -4,6 +4,7 @@ import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.servicenow.ServiceNowListResponse;
 import com.itsm.itsmbeleg.dto.servicenow.ServiceNowSingleResponse;
+import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -211,8 +212,9 @@ public class ServiceNowClient {
 
         ServiceNowListResponse response = executeGetRequest(url);
 
+        // check if the incident exists, if not, throw an exception
         if (response == null || response.getResult() == null || response.getResult().isEmpty()) {
-            throw new IllegalArgumentException("Incident not found: " + number);
+            throw new IncidentNotFoundException(number);
         }
 
         return response.getResult().getFirst().getSysId();
