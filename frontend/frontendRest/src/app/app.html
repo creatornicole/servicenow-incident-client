@@ -1,1 +1,8 @@
-<app-header></app-header>
+<app-header (reportIncident)="openDialog()"></app-header>
+<app-stats></app-stats>
+<app-report></app-report>
+<app-create-incident-dialog
+  *ngIf="showDialog"
+  (cancel)="closeDialog()"
+  (submit)="handleSubmit($event)">
+</app-create-incident-dialog>
