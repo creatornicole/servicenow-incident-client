@@ -12,7 +12,6 @@ export class StateDropdown {
   constructor(private incidentService: IncidentService) {}
 
   onStateChange(state: string) {
-    console.log('STATE DROPDOWN CHANGED:', state);
 
     if (!state) {
       this.incidentService.loadAll();
