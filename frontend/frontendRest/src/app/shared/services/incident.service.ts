@@ -70,4 +70,17 @@ loadByState(state: string) {
   });
 }
 
+searchByNumber(number: string) {
+  if (!number || !number.trim()) {
+    this.loadAll();
+    return;
+  }
+
+  this.http.get<Incident[]>('/api/incidents', {
+    params: { number }
+  }).subscribe(data => {
+    this.incidents$.next(data);
+  });
+}
+
 }
