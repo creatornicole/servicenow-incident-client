@@ -83,4 +83,21 @@ searchByNumber(number: string) {
   });
 }
 
+updateIncident(
+  number: string,
+  payload: {
+    shortDescription: string;
+    description: string;
+  }
+) {
+  return this.http.patch<Incident>(
+    `/api/incidents?number=${number}`,
+    {
+      short_description: payload.shortDescription,
+      description: payload.description
+    }
+  );
+}
+
+
 }

@@ -10,9 +10,10 @@
   <div>{{ incident.sys_created_on | date:'yyyy-MM-dd' }}</div>
 
   <div class="actions">
-    <button class="icon-btn">
+    <button class="icon-btn" (click)="editIncident()">
       <img src="icons/edit.svg" alt="Bearbeiten">
     </button>
+
 
     <button class="icon-btn delete" (click)="deleteIncident()">
       <img class="delete" src="icons/delete.svg" alt="Löschen">

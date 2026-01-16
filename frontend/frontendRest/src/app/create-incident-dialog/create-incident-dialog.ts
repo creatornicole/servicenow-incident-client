@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { INCIDENT_STATES } from '../shared/models/incident.state';
+import { Incident } from '../shared/models/incident.model';
 
 @Component({
   selector: 'app-create-incident-dialog',
@@ -13,6 +14,8 @@ import { INCIDENT_STATES } from '../shared/models/incident.state';
 export class CreateIncidentDialog {
   shortDescription = '';
   description = '';
+
+  @Input() incident?: Incident;
 
   @Output() cancel = new EventEmitter<void>();
   @Output() submit = new EventEmitter<{
@@ -34,5 +37,12 @@ export class CreateIncidentDialog {
       shortDescription: this.shortDescription,
       description: this.description,
     });
+  }
+  
+  ngOnInit() {
+    if (this.incident) {
+      this.shortDescription = this.incident.short_description;
+      this.description = this.incident.description;
+    }
   }
 }

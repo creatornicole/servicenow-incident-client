@@ -5,11 +5,12 @@ import { IncidentRow } from './incident-row/incident-row';
 import { TableHeader } from './table-header/table-header';
 import { Observable } from 'rxjs';
 import { Incident } from '../../shared/models/incident.model';
+import { CreateIncidentDialog } from '../../create-incident-dialog/create-incident-dialog';
 
 @Component({
   selector: 'app-table',
   standalone: true,
-  imports: [CommonModule, TableHeader, IncidentRow],
+  imports: [CommonModule, TableHeader, IncidentRow, CreateIncidentDialog],
   templateUrl: './table.html',
 })
 export class Table implements OnInit {
@@ -36,5 +37,27 @@ export class Table implements OnInit {
     }
   });
 }
+
+editingIncident: Incident | null = null;
+
+onEditIncident(incident: Incident) {
+  this.editingIncident = incident;
+}
+
+onUpdateIncident(data: {
+  shortDescription: string;
+  description: string;
+}) {
+  if (!this.editingIncident) return;
+
+  this.incidentService
+    .updateIncident(this.editingIncident.number, data)
+    .subscribe(updated => {
+      this.incidentService.removeIncident(updated.number);
+      this.incidentService.addIncident(updated);
+      this.editingIncident = null;
+    });
+}
+
 
 }

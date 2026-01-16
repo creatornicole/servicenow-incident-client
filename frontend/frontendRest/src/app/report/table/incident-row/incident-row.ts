@@ -13,6 +13,11 @@ import { IncidentState } from './incident-state/incident-state';
 export class IncidentRow {
   @Input() incident!: Incident;
   @Output() delete = new EventEmitter<string>();
+  @Output() edit = new EventEmitter<Incident>();
+
+  editIncident() {
+  this.edit.emit(this.incident);
+  }
 
   deleteIncident() {
     this.delete.emit(this.incident.number);
