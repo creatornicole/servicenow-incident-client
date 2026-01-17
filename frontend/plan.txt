@@ -1,0 +1,28 @@
+Components main page:
+    - header
+    - stats
+    - report
+        - searchbar
+        - sorting (state,date)
+            - state dropdown
+            - date dropdown (asc,desc)
+        - table
+            - table header
+            - incident (row)
+                - incident state
+
+Components create incident:
+    - dialog fenster mit eingabefeldern (leer)
+    - save,cancel button
+
+
+Components edit incident:
+    - dialog fenster mit eingabefeldern (gefüllt)
+    - save,cancel button
+
+
+Anpassungen die noch offen sind:
+Suche so anpassen dass INC Nummern erwartet werden... und  die Backendfunktion dazu aufgrufen wird
+Datedropdown: Gestern oder alle
+Edit Incident Dialog
+State übersetzen + Dropdown

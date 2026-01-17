@@ -2,10 +2,10 @@ package com.itsm.itsmbeleg.controller;
 
 import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
+import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import com.itsm.itsmbeleg.service.IncidentService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,10 +29,11 @@ public class IncidentController {
             @RequestParam(name="number", required = false) String number,
             @RequestParam(name="state", required = false) String state,
             @RequestParam(name="from", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            // e.g.: /api/incidents?from=2025-07-23T13:00:00&to=2027-06-23T19:00:00
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) // yyyy-MM-ddTHH:mm:ss
             LocalDateTime from,
             @RequestParam(name="to", required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) // yyyy-MM-ddTHH:mm:ss
             LocalDateTime to,
             @RequestParam(name="dateRange", defaultValue = "false")
             boolean dateRange
@@ -63,9 +64,10 @@ public class IncidentController {
         return null;
     }
 
+
     @PatchMapping
     public IncidentResponseDto updateIncident(@RequestParam(name="number") String number,
-                                              @RequestBody IncidentRequestDto incidentDto) {
+                                                 @RequestBody IncidentRequestDto incidentDto) {
         if (number != null && incidentDto != null) {
             return service.updateIncident(number, incidentDto);
         }
@@ -76,8 +78,12 @@ public class IncidentController {
     public ResponseEntity<String> deleteIncidentByNumber(@RequestParam(name="number") String number) {
         boolean deleted = service.deleteIncidentByNumber(number);
 
-        return deleted
-                ? ResponseEntity.ok("Success: Incident " + number + " deleted successfully")
-                : ResponseEntity.status(404).body("Incident " + number + " not found" );
+        if (deleted) {
+            return ResponseEntity.ok("Success: Incident " + number + " deleted successfully");
+        }
+
+        // exception will not be thrown here anymore, as it is handled in the service
+        // and caught by the GlobalExceptionHandler
+        throw new IncidentNotFoundException(number);
     }
 }

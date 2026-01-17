@@ -1,0 +1,21 @@
+.badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.open {
+  background: #fde2e2;
+  color: #c0392b;
+}
+
+.in_progress {
+  background: #fff4cc;
+  color: #a67c00;
+}
+
+.resolved {
+  background: #e3f6ec;
+  color: #1e8449;
+}
