@@ -16,6 +16,11 @@ spec:
         - image: registry.gitlab.com/itsmwise2025/gruppe1/itsm-beleg:latest
           name: itsm
           imagePullPolicy: Always
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
           ports:
             - containerPort: 8000
               protocol: TCP
