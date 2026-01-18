@@ -188,6 +188,8 @@ kubernetesprod:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
+    - if: '$CI_COMMIT_BRANCH == "development"'
+      when: manual
   script:
     - mkdir -p /root/.kube
     - echo "$KUBCONFIG_B64" | base64 -d > /root/.kube/config
