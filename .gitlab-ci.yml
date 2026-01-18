@@ -202,6 +202,6 @@ kubernetesprod:
     - kubectl create secret docker-registry gitlabreg --docker-server="$CI_REGISTRY" --docker-username="$CI_REGISTRY_USER" --docker-password="$CI_REGISTRY_PASSWORD" --docker-email="ci@gitlab" -n itsm --dry-run=client -o yaml | kubectl apply -f -
 
     - kubectl apply -f kubernetes/configmap.yaml -n itsm
-    - kubectl apply -f kubernetes/service.yaml -n itsm
+    - kubectl apply -f kubernetes/itsm_service.yaml -n itsm
     - kubectl apply -f kubernetes/itsm_deployment.yaml -n itsm
     - kubectl rollout restart deployment/itsm-deployment -n itsm
