@@ -201,12 +201,12 @@ kubernetesprod:
     - kubectl apply -f kubernetes/namespace.yaml
 
     - kubectl create secret docker-registry gitlabreg \
-        --docker-server="$CI_REGISTRY" \
-        --docker-username="$CI_REGISTRY_USER" \
-        --docker-password="$CI_REGISTRY_PASSWORD" \
-        --docker-email="ci@gitlab" \
-        -n itsm \
-        --dry-run=client -o yaml | kubectl apply -f -
+      --docker-server="$CI_REGISTRY" \
+      --docker-username="$CI_REGISTRY_USER" \
+      --docker-password="$CI_REGISTRY_PASSWORD" \
+      --docker-email="ci@gitlab" \
+      -n itsm \
+      --dry-run=client -o yaml | kubectl apply -f -
 
     - kubectl apply -f kubernetes/configmap.yaml -n itsm
     - kubectl apply -f kubernetes/service.yaml -n itsm
