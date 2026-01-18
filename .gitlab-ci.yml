@@ -192,7 +192,7 @@ kubernetesprod:
       when: manual
   script:
     - mkdir -p /root/.kube
-    - echo "$KUBCONFIG" /root/.kube/config
+    - cp "$KUBCONFIG" /root/.kube/config
     - chmod 600 /root/.kube/config
 
     - kubectl cluster-info
