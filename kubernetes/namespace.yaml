@@ -1,6 +1,6 @@
 kind: Namespace
 apiVersion: v1
 metadata:
-	name: itsm
-	labels:
-		name: itsm
+  name: itsm
+  labels:
+    name: itsm

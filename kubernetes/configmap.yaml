@@ -1,8 +1,8 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-	namespace: itsm
-	name: env-config-itsm
+  namespace: itsm
+  name: env-config-itsm
 data:
-	SANIC_ENV: production
-	SANIC_DEBUG: "0"
+  SANIC_ENV: production
+  SANIC_DEBUG: "0"
