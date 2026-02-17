@@ -71,6 +71,11 @@ SERVICENOW_PASSWORD=
 
 ## Run Tests
 
+This project provides three types of tests:
+- **Unit tests** - verify individual components and methods
+- **Integration tests** - validate the interaction between components and services
+- **Load tests** - measure performance under simulated traffic
+
 ### Unit Tests
 
 #### Run all tests
@@ -101,9 +106,4 @@ SERVICENOW_PASSWORD=
 
 ### Integration Test and Load Test
 
-see `USAGE.md` inside `/posttests` 
-==NOCH ÜBERPRÜFEN==
-
----
-
-## Run with Docker
+see `USAGE.md` inside `/posttests`
