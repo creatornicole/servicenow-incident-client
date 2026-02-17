@@ -7,19 +7,47 @@ import { b64encode } from 'k6/encoding';
  * Integration Tests
  */
 
-/*
+/**
  * IMPORTANT: never hardcode production/staging IPs into the repository!
  * use environment variable instead; in CI/CD pipelines, you can set REMOTE_IP
  * fallback to localhost for local testing if REMOTE_IP is not set
  */
-let remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
+
+// determine host
+// CI=true means: remote test in Gitlab -> Auth needed
+const isCI = __ENV.CI === 'true';
+
+// fallback host: use REMOTE_IP if present, else localhost
+const remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
 const base_url = `http://${remoteip}/api/incidents`;
 
-const username = __ENV.SN_USER
-const password = __ENV.SN_PASS
+// credentials
+const username = __ENV.SN_USER;
+const password = __ENV.SN_PASS;
 
-if (!username || !password) {
-  throw new Error('Missing SN_USER or SN_PASS');
+// auth required only in CI
+const requireAuth = isCI;
+
+// fail only when CI requires credentials
+if (requireAuth && (!username || !password)) {
+    throw new Error('Missing SN_USER or SN_PASS (required in CI)');
+}
+
+console.log(`Running k6 integration test against: ${base_url} | CI=${isCI} | auth=${requireAuth}`);
+
+/**
+ * Build request params dynamically
+ */
+function buildParams() {
+    let headers = {
+        'Content-Type': 'application/json',
+    };
+
+    if (requireAuth) {
+        headers.Authorization = `Basic ${b64encode(`${username}:${password}`)}`;
+    }
+
+    return { headers };
 }
 
 let failedTestCases = new Counter('failedTestCases');
@@ -49,12 +77,7 @@ let check = function (obj, conditionArray, tags) {
  */
 function createAndDeleteIncidentTest(json_payload) {
     // CREATE
-    const params = {
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
-        },
-    };
+    const params = buildParams();
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
@@ -93,12 +116,7 @@ function createAndDeleteIncidentTest(json_payload) {
  * verifies HTTP 200, response is an array, and sample incident fields if present
  */
 function getAllIncidentsTest() {
-    const params = {
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Basic ${b64encode(`${username}:${password}`)}`,
-        },
-    };
+    const params = buildParams();
     let res = http.get(`${base_url}`, params);
     check(res.status, { "GET all incident returned 200": (s) => s === 200 });
 
