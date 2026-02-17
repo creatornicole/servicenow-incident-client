@@ -18,7 +18,7 @@ wake_up_instance_job:
     - cd wake_instance
     - npm init -y
     - npm install playwright
-    - node wake_instance.js 
+    - node wake_instance.js
   timeout: 25m
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -121,7 +121,7 @@ integration_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: 
+  needs:
     - wake_up_instance_job
   script:
     - echo "sleeping..."
@@ -145,7 +145,7 @@ load_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: 
+  needs:
     - wake_up_instance_job
   script:
     - echo "sleeping..."
