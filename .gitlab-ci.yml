@@ -81,7 +81,8 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:test"   
+      --destination "${CI_REGISTRY_IMAGE}:test"
+      --custom-platform=linux/amd64 
       --verbosity=error
     - echo "built and pushed image..."
   rules:
