@@ -82,8 +82,9 @@ docker_job:
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
       --destination "${CI_REGISTRY_IMAGE}:test"
-      --custom-platform=linux/amd64 
-      --verbosity=error
+      --custom-platform=linux/amd64
+      --ignore-path=/product_uuid
+      --verbosity=debug
     - echo "built and pushed image..."
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
