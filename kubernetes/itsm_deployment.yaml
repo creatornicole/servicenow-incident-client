@@ -13,7 +13,7 @@ spec:
         app: itsm
     spec:
       containers:
-        - image: registry.gitlab.com/itsmwise2025/gruppe1/itsm-beleg:latest
+        - image: registry.gitlab.com/itsmwise2025/gruppe1/itsm-beleg:test
           name: itsm
           imagePullPolicy: Always
           env:
