@@ -6,7 +6,7 @@ This repository provides a web client to manage incidents in a ServiceNow instan
 
 ## Run Application Locally
 
-Both Backend and frontend must be running to use the application.
+The application requires both the backend and frontend to be running. Make sure to start the backend before the frontend.
 
 ### Backend: Spring Boot
 
@@ -28,13 +28,14 @@ java -version
 ```bash
 cd .\frontend\frontendRest\
 ```
-- make sure all dependencies are installed
+- install all dependencies
 ```bash
 npm install
 ```
+- change `target` inside `proxy.conf.json` to `http://localhost:8080`
 - start the development server (default `http://localhost:4200`)
 ```bash
-ng serve
+npm start
 ```
 
 #### Prerequisites
