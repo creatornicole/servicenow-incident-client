@@ -4,6 +4,7 @@ import com.itsm.itsmbeleg.dto.incident.IncidentRequestDto;
 import com.itsm.itsmbeleg.dto.incident.IncidentResponseDto;
 import com.itsm.itsmbeleg.dto.servicenow.ServiceNowListResponse;
 import com.itsm.itsmbeleg.dto.servicenow.ServiceNowSingleResponse;
+import com.itsm.itsmbeleg.exception.IncidentNotFoundException;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -82,13 +83,19 @@ public class ServiceNowClient {
      * @return {@link List} of all incidents visible to the authenticated user, or an empty list if no incidents are available
      */
     public List<IncidentResponseDto> getAllIncidents() {
-        List<IncidentResponseDto> incidents = new ArrayList<>();
+        /*
+         * LinkedHashMap to keep only the latest incident per incident number
+         * (in case of incidents with the same number, preserves insertion order)
+         */
+        Map<String, IncidentResponseDto> uniqueIncidents = new LinkedHashMap<>();
         int limit = 100;    // number of records per request
         int offset = 0;     // starting position for paging
 
         while (true) {
             // construct paged URL
-            String pagedUrl = this.incidentUrl + "?sysparm_limit=" + limit + "&sysparm_offset=" + offset;
+            String pagedUrl = this.incidentUrl + "?sysparm_limit=" + limit
+                    + "&sysparm_offset=" + offset
+                    + "&sysparm_query=" + "ORDERBYDESCsys_created_on";
 
             ServiceNowListResponse response = executeGetRequest(pagedUrl);
 
@@ -96,8 +103,10 @@ public class ServiceNowClient {
                 break; // no more records
             }
 
-            // add the current page results
-            incidents.addAll(response.getResult());
+            // only add latest incidents in case of same incident number
+            for (IncidentResponseDto incident : response.getResult()) {
+                uniqueIncidents.putIfAbsent(incident.getNumber(), incident);
+            }
 
             // debug log
             System.out.println("Fetched " + response.getResult().size() + " incidents (offset " + offset + ")");
@@ -106,8 +115,8 @@ public class ServiceNowClient {
             offset += limit;
         }
 
-        System.out.println("Total incidents fetched: " + incidents.size());
-        return incidents;
+        System.out.println("Total incidents fetched: " + uniqueIncidents.size());
+        return new ArrayList<>(uniqueIncidents.values());
     }
 
     /**
@@ -121,15 +130,19 @@ public class ServiceNowClient {
      */
     public List<IncidentResponseDto> getIncidentByNumber(String number) {
         // build url with query parameter incident number
-        String query = "number=" + number;
-        String url = this.incidentUrl + "?sysparm_query=" + query;
+        String query = "number=" + number + "^ORDERBYDESCsys_created_on";
+        String url = this.incidentUrl + "?sysparm_query=" + query + "&sysparm_limit=1";
 
+        /*
+         * return as a list for consistency with other get methods inside the controller
+         * even though only one incident with this number should be returned
+         */
         ServiceNowListResponse response = executeGetRequest(url);
 
-        // return the first incident if available, otherwise null
+        // return the first incident if available, otherwise empty list
         return response != null && response.getResult() != null
                 ? response.getResult()
-                : new ArrayList<>(); // no incidents found, return empty list
+                : new ArrayList<>();
     }
 
     /**
@@ -189,13 +202,19 @@ public class ServiceNowClient {
      * @return sys_id of the incident
      */
     public String getSysIdByIncidentNumber(String number) {
-        String query = "number=" + number;
-        String url = this.incidentUrl + "?sysparm_query=" + query;
+        /*
+         * query incidents by number, ordered by creation date descending
+         * limit 1 ensures only the newest incident is returned
+         * if multiple exist, the sys_id of the latest is returned
+         */
+        String query = "number=" + number + "^ORDERBYDESCsys_created_on";
+        String url = this.incidentUrl + "?sysparm_query=" + query + "&sysparm_limit=1";
 
         ServiceNowListResponse response = executeGetRequest(url);
 
+        // check if the incident exists, if not, throw an exception
         if (response == null || response.getResult() == null || response.getResult().isEmpty()) {
-            throw new IllegalArgumentException("Incident not found: " + number);
+            throw new IncidentNotFoundException(number);
         }
 
         return response.getResult().getFirst().getSysId();

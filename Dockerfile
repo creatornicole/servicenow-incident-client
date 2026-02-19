@@ -1,4 +1,4 @@
-FROM eclipse-temurin:25-jdk-alpine
+FROM --platform=linux/arm64 eclipse-temurin:25-jdk-alpine
 WORKDIR /app
 
 COPY build/libs/*-SNAPSHOT.jar app.jar

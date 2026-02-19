@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: itsm
+  name: itsmapp
+  labels:
+    app: itsm
+spec:
+  selector:
+    app: itsm
+  ports:
+    - name: https
+      targetPort: 8000
+      port: 443
+      protocol: TCP
+  type: LoadBalancer

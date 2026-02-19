@@ -73,6 +73,25 @@ public enum IncidentState {
         return false;
     }
 
+    /**
+     * Returns a string of all valid state names, separated by commas.
+     *
+     * @return a comma-separated list of all valid state names.
+     */
+    public static String getValidStatesAsString() {
+        StringBuilder validStates = new StringBuilder();
+        for (IncidentState state : IncidentState.values()) {
+            validStates.append(state.getName()).append(", ");
+        }
+        // remove last command and space
+        if (validStates.length() > 0) {
+            validStates.setLength(validStates.length() - 2);
+        }
+        return validStates.toString();
+    }
+
+
+
 
     // ===== Getters and Setters =====
 

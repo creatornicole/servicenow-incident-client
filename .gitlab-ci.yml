@@ -4,6 +4,7 @@ stages:
   - packaging
   - post_tests
   - deployment
+  - production
   
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -80,8 +81,10 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:test"   
-      --verbosity=error
+      --destination "${CI_REGISTRY_IMAGE}:test"
+      --custom-platform=linux/arm64
+      --ignore-path=/product_uuid
+      --verbosity=debug
     - echo "built and pushed image..."
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -176,3 +179,29 @@ azure_job:
       when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "development"'
+
+kubernetesprod:
+  stage: production
+  image: dtzar/helm-kubectl
+  environment:
+    name: production
+  needs:
+    - docker_job
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "development"'
+      when: manual
+  script:
+    - mkdir -p /root/.kube
+    - cp "$KUBECONFIG" /root/.kube/config
+    - chmod 600 /root/.kube/config
+
+    - kubectl cluster-info
+    - kubectl get nodes
+    - kubectl apply -f kubernetes/namespace.yaml
+
+    - kubectl apply -f kubernetes/configmap.yaml -n itsm
+    - kubectl apply -f kubernetes/itsm_service.yaml -n itsm
+    - kubectl apply -f kubernetes/itsm_deployment.yaml -n itsm
+    - kubectl rollout restart deployment/itsm-deployment -n itsm
