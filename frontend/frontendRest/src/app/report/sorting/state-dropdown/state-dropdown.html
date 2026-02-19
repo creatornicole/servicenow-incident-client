@@ -1,5 +1,6 @@
 <select
   class="dropdown"
+  [value]="selectedState"
   (change)="onStateChange($any($event.target).value)"
 >
   <option value="">All States</option>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { IncidentService } from '../../../shared/services/incident.service';
 
 @Component({
@@ -7,16 +7,19 @@ import { IncidentService } from '../../../shared/services/incident.service';
   templateUrl: './state-dropdown.html',
   styleUrl: './state-dropdown.css',
 })
-export class StateDropdown {
+export class StateDropdown implements OnInit {
+  selectedState = '';
 
   constructor(private incidentService: IncidentService) {}
 
-  onStateChange(state: string) {
+  ngOnInit() {
+    // subscribe to filter-state, to synchronize dropdown
+    this.incidentService.getFilter().subscribe(filter => {
+      this.selectedState = filter.state ?? '';
+    });
+  }
 
-    if (!state) {
-      this.incidentService.loadAll();
-    } else {
-      this.incidentService.loadByState(state);
-    }
+  onStateChange(value: string) {
+    this.incidentService.setStateFilter(value || null);
   }
 }

@@ -5,9 +5,68 @@ import { Incident } from '../models/incident.model';
 
 @Injectable({ providedIn: 'root' })
 export class IncidentService {
+
+  private filter$ = new BehaviorSubject<{
+    state: string | null;
+    date: string;
+    searchTerm: string;
+  }>({
+    state: null,
+    date: 'all',
+    searchTerm: ''
+  });
+
   private incidents$ = new BehaviorSubject<Incident[]>([]);
 
   constructor(private http: HttpClient) {}
+
+  // observable for component
+  getFilter() {
+    return this.filter$.asObservable();
+  }
+
+  // filter setter
+  setStateFilter(state: string | null) {
+    this.filter$.next({
+      state,
+      date: 'all',    // reset date
+      searchTerm: ''  // reset search
+    });
+
+    if (!state) {
+      this.loadAll();
+    } else {
+      this.loadByState(state);
+    }
+  }
+
+  setDateFilter(date: string) {
+    this.filter$.next({
+      state: null,    // reset state
+      date,
+      searchTerm: ''  // reset search
+    });
+
+    if (date === 'yesterday') {
+      this.loadByDateRange();
+    } else {
+      this.loadAll();
+    }
+  }
+
+  setSearchTerm(term: string) {
+    this.filter$.next({
+      state: null,  // reset state
+      date: 'all',  // reset date
+      searchTerm: term
+    });
+
+    if (!term || !term.trim()) {
+      this.loadAll();
+    } else {
+      this.searchByNumber(term);
+    }
+  }
 
   /** INITIAL LOAD */
   loadAll() {

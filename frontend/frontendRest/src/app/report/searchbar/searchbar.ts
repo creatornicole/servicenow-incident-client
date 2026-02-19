@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { IncidentService } from '../../shared/services/incident.service';
 
 @Component({
@@ -7,12 +7,18 @@ import { IncidentService } from '../../shared/services/incident.service';
   templateUrl: './searchbar.html',
   styleUrl: './searchbar.css',
 })
-export class Searchbar {
+export class Searchbar implements OnInit {
+  searchTerm = '';
 
   constructor(private incidentService: IncidentService) {}
 
+  ngOnInit() {
+    this.incidentService.getFilter().subscribe(filter => {
+      this.searchTerm = filter.searchTerm;
+    });
+  }
+
   onSearch(value: string) {
-    console.log('SEARCH NUMBER:', value);
-    this.incidentService.searchByNumber(value);
+    this.incidentService.setSearchTerm(value);
   }
 }

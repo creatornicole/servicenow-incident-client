@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { IncidentService } from '../../../shared/services/incident.service';
 
 @Component({
@@ -7,16 +7,18 @@ import { IncidentService } from '../../../shared/services/incident.service';
   templateUrl: './date-dropdown.html',
   styleUrl: './date-dropdown.css',
 })
-export class DateDropdown {
-constructor(private incidentService: IncidentService) {}
+export class DateDropdown implements OnInit {
+  selectedDate = 'all';
 
-  onDateFilterChange(event: Event) {
-  const value = (event.target as HTMLSelectElement).value;
+  constructor(private incidentService: IncidentService) {}
 
-  if (value === 'yesterday') {
-    this.incidentService.loadByDateRange();
-  } else {
-    this.incidentService.loadAll();
+  ngOnInit() {
+    this.incidentService.getFilter().subscribe(filter => {
+      this.selectedDate = filter.date;
+    });
   }
+
+  onDateFilterChange(value: string) {
+    this.incidentService.setDateFilter(value);
   }
 }
