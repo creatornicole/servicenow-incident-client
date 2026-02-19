@@ -3,9 +3,12 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 500;
+  align-items: center;
+  display: inline-block;
 }
 
-.open {
+/* Mapping der State-Klassen */
+.new {
   background: #fde2e2;
   color: #c0392b;
 }
@@ -15,7 +18,22 @@
   color: #a67c00;
 }
 
+.on_hold {
+  background: #f0f0f0;
+  color: #7f8c8d;
+}
+
 .resolved {
   background: #e3f6ec;
   color: #1e8449;
+}
+
+.closed {
+  background: #dce6f1;
+  color: #2c3e50;
+}
+
+.canceled {
+  background: #fce8e6;
+  color: #c0392b;
 }

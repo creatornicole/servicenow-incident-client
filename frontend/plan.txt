@@ -22,7 +22,5 @@ Components edit incident:
 
 
 Anpassungen die noch offen sind:
-Suche so anpassen dass INC Nummern erwartet werden... und  die Backendfunktion dazu aufgrufen wird
-Datedropdown: Gestern oder alle
-Edit Incident Dialog
-State übersetzen + Dropdown
+- BEI ERSTELLUNG EINENS NEUEN INCIDENTS WIRD ER IMMER ANGEZEIGT EGAL WIE DIE FILTERUNG IST 
+- WENN EIN FILTER AUSGEWÄHLT IST UND DANN DER ANDERE AUSGEWÄHLT WIRD, GEHT NUR DER ANDERE (BITTE BEIDE NEHMEN)

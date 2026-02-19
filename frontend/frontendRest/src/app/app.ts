@@ -28,11 +28,11 @@ export class App {
     this.showDialog = false;
   }
 
-  handleSubmit(data: { shortDescription: string; description: string }) {
-    this.incidentService.createIncident(data)
-      .subscribe(created => {
-        this.closeDialog();
-        this.incidentService.addIncident(created);
-      });
+  handleSubmit(data: { shortDescription: string; description: string; }) {
+    this.incidentService.createIncident(data).subscribe(() => {
+      // reset filter and load all incidents
+      this.incidentService.setStateFilter(null);
+      this.closeDialog();
+    });
   }
 }

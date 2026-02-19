@@ -5,9 +5,68 @@ import { Incident } from '../models/incident.model';
 
 @Injectable({ providedIn: 'root' })
 export class IncidentService {
+
+  private filter$ = new BehaviorSubject<{
+    state: string | null;
+    date: string;
+    searchTerm: string;
+  }>({
+    state: null,
+    date: 'all',
+    searchTerm: ''
+  });
+
   private incidents$ = new BehaviorSubject<Incident[]>([]);
 
   constructor(private http: HttpClient) {}
+
+  // observable for component
+  getFilter() {
+    return this.filter$.asObservable();
+  }
+
+  // filter setter
+  setStateFilter(state: string | null) {
+    this.filter$.next({
+      state,
+      date: 'all',    // reset date
+      searchTerm: ''  // reset search
+    });
+
+    if (!state) {
+      this.loadAll();
+    } else {
+      this.loadByState(state);
+    }
+  }
+
+  setDateFilter(date: string) {
+    this.filter$.next({
+      state: null,    // reset state
+      date,
+      searchTerm: ''  // reset search
+    });
+
+    if (date === 'yesterday') {
+      this.loadByDateRange();
+    } else {
+      this.loadAll();
+    }
+  }
+
+  setSearchTerm(term: string) {
+    this.filter$.next({
+      state: null,  // reset state
+      date: 'all',  // reset date
+      searchTerm: term
+    });
+
+    if (!term || !term.trim()) {
+      this.loadAll();
+    } else {
+      this.searchByNumber(term);
+    }
+  }
 
   /** INITIAL LOAD */
   loadAll() {
@@ -21,15 +80,15 @@ export class IncidentService {
   }
 
   /** CREATE INCIDENT */
-  createIncident(payload: {
+createIncident(payload: {
   shortDescription: string;
   description: string;
-}) {
+  }) {
   return this.http.post<Incident>('/api/incidents', {
     short_description: payload.shortDescription,
-    description: payload.description
+    description: payload.description,
   });
-}
+  }
 
   /** ADD TO TABLE */
   addIncident(incident: Incident) {
@@ -51,6 +110,53 @@ export class IncidentService {
       { responseType: 'text' }
     );
   }
+
+  loadByDateRange() {
+  this.http
+    .get<Incident[]>('/api/incidents', {
+      params: {
+        dateRange: 'true'
+      }
+    })
+    .subscribe(data => this.incidents$.next(data));
+}
+
+loadByState(state: string) {
+  this.http.get<Incident[]>('/api/incidents', {
+    params: { state }
+  }).subscribe(data => {
+    this.incidents$.next(data);
+  });
+}
+
+searchByNumber(number: string) {
+  if (!number || !number.trim()) {
+    this.loadAll();
+    return;
+  }
+
+  this.http.get<Incident[]>('/api/incidents', {
+    params: { number }
+  }).subscribe(data => {
+    this.incidents$.next(data);
+  });
+}
+
+updateIncident(
+  number: string,
+  payload: {
+    shortDescription: string;
+    description: string;
+  }
+) {
+  return this.http.patch<Incident>(
+    `/api/incidents?number=${number}`,
+    {
+      short_description: payload.shortDescription,
+      description: payload.description
+    }
+  );
+}
 
 
 }

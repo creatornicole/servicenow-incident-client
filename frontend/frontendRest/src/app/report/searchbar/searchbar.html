@@ -1,6 +1,8 @@
 <div class="searchbar">
   <input
     type="text"
-    placeholder="Search Incidents..."
+    placeholder="Search Incidents by Number..."
+    [value]="searchTerm"
+    (input)="onSearch($any($event.target).value)"
   />
 </div>

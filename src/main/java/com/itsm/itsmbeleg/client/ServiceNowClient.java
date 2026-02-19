@@ -238,7 +238,7 @@ public class ServiceNowClient {
     }
 
     /**
-     * Executes a GET request to the given ServiceNow API URL for Updating.
+     * Executes a PATCH request to the given ServiceNow API URL for Updating.
      *
      * @param url full ServiceNow API URL
      * @param requestBody request payload to send
@@ -256,6 +256,9 @@ public class ServiceNowClient {
                 entity,
                 ServiceNowSingleResponse.class
         );
+
+        System.out.println("Status: " + response.getStatusCode());
+        System.out.println("Body: " + response.getBody());
 
         ServiceNowSingleResponse body = response.getBody();
 

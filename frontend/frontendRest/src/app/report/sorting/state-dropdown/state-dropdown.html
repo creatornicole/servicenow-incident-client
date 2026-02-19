@@ -1,6 +1,13 @@
-<select class="dropdown">
+<select
+  class="dropdown"
+  [value]="selectedState"
+  (change)="onStateChange($any($event.target).value)"
+>
   <option value="">All States</option>
-  <option value="OPEN">Open</option>
+  <option value="NEW">New</option>
   <option value="IN_PROGRESS">In Progress</option>
+  <option value="ON_HOLD">On Hold</option>
   <option value="RESOLVED">Resolved</option>
+  <option value="CLOSED">Closed</option>
+  <option value="CANCELED">Canceled</option>
 </select>

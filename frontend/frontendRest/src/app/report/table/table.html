@@ -4,6 +4,15 @@
   <app-incident-row
     *ngFor="let incident of incidents$ | async"
     [incident]="incident"
-    (delete)="onDeleteIncident($event)">
+    (delete)="onDeleteIncident($event)"
+    (edit)="onEditIncident($event)">
   </app-incident-row>
+
+  <app-create-incident-dialog
+    *ngIf="editingIncident"
+    [incident]="editingIncident"
+    (cancel)="editingIncident = null"
+    (submit)="onUpdateIncident($event)">
+  </app-create-incident-dialog>
+
 </div>
