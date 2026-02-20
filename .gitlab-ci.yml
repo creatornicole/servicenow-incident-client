@@ -120,21 +120,17 @@ manifest_job:
   stage: packaging
   image:
     name: mplatform/manifest-tool:latest
-    entrypoint: [""]
+    entrypoint: ["/manifest-tool"]
   needs:
     - docker_job_amd64
     - docker_job_arm64
   script:
-    - mkdir -p /root/.docker
-    - >
-      echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}"
-      > /root/.docker/config.json
-
-    - >
-      manifest-tool push from-args
+    - push from-args
       --platforms linux/amd64,linux/arm64
       --template ${CI_REGISTRY_IMAGE}:ARCH
       --target ${CI_REGISTRY_IMAGE}:test
+      --username $CI_REGISTRY_USER
+      --password $CI_REGISTRY_PASSWORD
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "development"'
