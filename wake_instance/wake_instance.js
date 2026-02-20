@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 
 (async () => {
-  const instanceUrl = process.env.MAX_SN_INSTANCE;
+  const instanceUrl = `https://${process.env.MAX_SN_INSTANCE}.service-now.com`;
 
   const wakeTriggerUrl = `https://clabs.service-now.com/sp/?id=wake_instance&sysparm_instance=${instanceUrl.replace('https://', '')}`;
 
