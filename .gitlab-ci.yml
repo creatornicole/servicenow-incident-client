@@ -1,4 +1,5 @@
 stages:
+  - wake_up
   - build
   - test
   - packaging
@@ -8,6 +9,22 @@ stages:
   
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+wake_up_instance_job:
+  stage: wake-up
+  image: mcr.microsoft.com/playwright:v1.41.0-jammy
+  needs: []
+  script:
+    - cd wake_instance
+    - npm init -y
+    - npm install playwright
+    - node wake_instance.js 
+  timeout: 25m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "wake"'
+      when: on_success
+    - when: never
+
 
 build_frontend_job:
   stage: build
