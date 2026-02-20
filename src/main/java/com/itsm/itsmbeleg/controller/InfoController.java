@@ -14,7 +14,7 @@ public class InfoController {
     @Value("${spring.application.version:unknown}")
     private String version;
 
-    @Value("${POD_NAME:unknown}")
+    @Value("#{systemEnvironment['POD_NAME'] ?: 'unbekannt'}")
     private String podName;
 
     @GetMapping
