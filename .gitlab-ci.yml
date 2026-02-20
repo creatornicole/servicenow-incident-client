@@ -21,7 +21,7 @@ wake_up_instance_job:
     - node wake_instance.js 
   timeout: 25m
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TEST_TYPE == "wake"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: on_success
     - when: never
 
@@ -170,7 +170,7 @@ integration_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: []
+  needs: wake_up_instance_job
   script:
     - echo "sleeping..."
     - sleep 10
@@ -193,7 +193,7 @@ load_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: []
+  needs: wake_up_instance_job
   script:
     - echo "sleeping..."
     - sleep 10
