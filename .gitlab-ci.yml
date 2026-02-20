@@ -118,22 +118,22 @@ docker_job_amd64:
 
 manifest_job:
   stage: packaging
-  image:
-    name: mplatform/manifest-tool:latest
-    entrypoint: ["/manifest-tool"]
+  image: alpine:latest
   needs:
     - docker_job_amd64
     - docker_job_arm64
   script:
-    - push from-args
+    - apk add --no-cache curl
+    - curl -L https://github.com/estesp/manifest-tool/releases/latest/download/manifest-tool-linux-amd64 \
+        -o /usr/local/bin/manifest-tool
+    - chmod +x /usr/local/bin/manifest-tool
+    - >
+      manifest-tool push from-args
       --platforms linux/amd64,linux/arm64
       --template ${CI_REGISTRY_IMAGE}:ARCH
       --target ${CI_REGISTRY_IMAGE}:test
       --username $CI_REGISTRY_USER
       --password $CI_REGISTRY_PASSWORD
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "development"'
 
 
 integration_test_job:
