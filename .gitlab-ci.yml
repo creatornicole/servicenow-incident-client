@@ -68,8 +68,7 @@ test_job:
   - if: '$CI_COMMIT_BRANCH == "development"'
 
 
-
-docker_job:
+docker_job_arm64:
   stage: packaging
   image:
     name: gcr.io/kaniko-project/executor:debug
@@ -81,11 +80,34 @@ docker_job:
     - /kaniko/executor 
       --context "${CI_PROJECT_DIR}" 
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:test"
+      --destination "${CI_REGISTRY_IMAGE}:arm64"
       --custom-platform=linux/arm64
-      --ignore-path=/product_uuid
       --verbosity=debug
-    - echo "built and pushed image..."
+    - echo "built and pushed arm64 image..."
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
+
+
+docker_job_amd64:
+  stage: packaging
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  needs:
+    - build_backend_job
+  script:
+    # Image bauen und pushen
+    - /kaniko/executor 
+      --context "${CI_PROJECT_DIR}" 
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}:amd64"
+      --custom-platform=linux/amd64
+      --verbosity=debug
+    - echo "built and pushed amd64 image..."
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
