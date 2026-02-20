@@ -68,73 +68,27 @@ test_job:
   - if: '$CI_COMMIT_BRANCH == "development"'
 
 
-docker_job_arm64:
+docker_multiarch:
   stage: packaging
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  needs:
-    - build_backend_job
+  image: docker:24
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_DRIVER: overlay2
   script:
-    # Image bauen und pushen
-    - /kaniko/executor 
-      --context "${CI_PROJECT_DIR}" 
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:arm64"
-      --custom-platform=linux/arm64
-      --verbosity=debug
-    - echo "built and pushed arm64 image..."
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker buildx create --use
+    - docker buildx inspect --bootstrap
+    - >
+      docker buildx build
+      --platform linux/amd64,linux/arm64
+      -t ${CI_REGISTRY_IMAGE}:test
+      --push
+      .
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_BRANCH == "development"'
-    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
-
-
-docker_job_amd64:
-  stage: packaging
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  needs:
-    - build_backend_job
-  script:
-    # Image bauen und pushen
-    - /kaniko/executor 
-      --context "${CI_PROJECT_DIR}" 
-      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}:amd64"
-      --custom-platform=linux/amd64
-      --verbosity=debug
-    - echo "built and pushed amd64 image..."
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "development"'
-    #- if: '$CI_COMMIT_BRANCH == "dev-max"'
-
-
-manifest_job:
-  stage: packaging
-  image: alpine:3.20
-  needs:
-    - docker_job_amd64
-    - docker_job_arm64
-  script:
-    - apk add --no-cache curl
-    - >
-      curl -L https://github.com/estesp/manifest-tool/releases/download/v2.0.4/manifest-tool-linux-amd64
-      -o /usr/local/bin/manifest-tool
-    - chmod +x /usr/local/bin/manifest-tool
-    - >
-      manifest-tool push from-args
-      --platforms linux/amd64,linux/arm64
-      --template ${CI_REGISTRY_IMAGE}:ARCH
-      --target ${CI_REGISTRY_IMAGE}:test
-      --username $CI_REGISTRY_USER
-      --password $CI_REGISTRY_PASSWORD
 
 
 integration_test_job:
@@ -188,7 +142,7 @@ azure_job:
   stage: deployment
   image: mcr.microsoft.com/azure-cli
   needs:
-    - docker_job_amd64
+    - docker_multiarch
   script:
     # login auf Azure
     - az login --service-principal -u "$AZURE_APP_ID" -p "$AZURE_APP_SECRET" --tenant "$AZURE_DIR_ID" --only-show-errors --output none
@@ -228,7 +182,7 @@ kubernetesprod:
   environment:
     name: production
   needs:
-    - docker_job_arm64
+    - docker_multiarch
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
