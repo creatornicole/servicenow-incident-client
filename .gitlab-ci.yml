@@ -1,5 +1,5 @@
 stages:
-  - wake_up
+  - wakeup
   - build
   - test
   - packaging
@@ -11,7 +11,7 @@ variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 wake_up_instance_job:
-  stage: wake-up
+  stage: wakeup
   image: mcr.microsoft.com/playwright:v1.58.2-jammy
   needs: []
   script:
