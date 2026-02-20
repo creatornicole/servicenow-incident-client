@@ -125,6 +125,11 @@ manifest_job:
     - docker_job_amd64
     - docker_job_arm64
   script:
+    - mkdir -p /root/.docker
+    - >
+      echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}"
+      > /root/.docker/config.json
+
     - >
       manifest-tool push from-args
       --platforms linux/amd64,linux/arm64
