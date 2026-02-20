@@ -170,7 +170,8 @@ integration_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: wake_up_instance_job
+  needs: 
+    - wake_up_instance_job
   script:
     - echo "sleeping..."
     - sleep 10
@@ -193,7 +194,8 @@ load_test_job:
     SN_INSTANCE: "$MAX_SN_INSTANCE"
     SN_USER: "$MAX_SN_USERNAME"
     SN_PASS: "$MAX_SN_SECRET"
-  needs: wake_up_instance_job
+  needs: 
+    - wake_up_instance_job
   script:
     - echo "sleeping..."
     - sleep 10
