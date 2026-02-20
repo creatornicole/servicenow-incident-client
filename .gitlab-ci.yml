@@ -116,6 +116,24 @@ docker_job_amd64:
     #- if: '$CI_COMMIT_BRANCH == "dev-max"'
 
 
+manifest_job:
+  stage: packaging
+  image:
+    name: mplatform/manifest-tool:latest
+    entrypoint: [""]
+  needs:
+    - docker_job_amd64
+    - docker_job_arm64
+  script:
+    - >
+      manifest-tool push from-args
+      --platforms linux/amd64,linux/arm64
+      --template ${CI_REGISTRY_IMAGE}:ARCH
+      --target ${CI_REGISTRY_IMAGE}:test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
+
 
 integration_test_job:
   stage: post_tests
