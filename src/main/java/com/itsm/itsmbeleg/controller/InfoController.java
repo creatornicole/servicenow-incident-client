@@ -21,7 +21,8 @@ public class InfoController {
     public Map<String, String> info() {
         Map<String, String> result = new HashMap<>();
         result.put("Version", version);
-        result.put("Host", podName);
+        result.put("Hostname", podName);
+        result.put("Hosttest", System.getenv("POD_NAME"));
         return result;
     }
 }
