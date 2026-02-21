@@ -14,8 +14,8 @@ const { chromium } = require('playwright');
 
     await page.waitForTimeout(10000);
 
-    const maxWaitMs = 10 * 60 * 2000; // 20 Minuten
-    const pollIntervalMs = 30000;     // alle 30s prüfen
+    const maxWaitMs = 1000 * 60 * 60; // 60 Minuten
+    const pollIntervalMs = 1000 * 60 * 2;     // alle 2min prüfen
     const start = Date.now();
 
     let isAwake = false;
