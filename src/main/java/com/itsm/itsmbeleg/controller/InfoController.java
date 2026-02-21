@@ -22,7 +22,8 @@ public class InfoController {
         Map<String, String> result = new HashMap<>();
         result.put("Version", version);
         result.put("Hostname", podName);
-        result.put("Hosttest", System.getenv("POD_NAME"));
+        result.put("Hosttest", System.getenv("WEBSITE_HOSTNAME"));
+        result.put("Hosttest2", System.getenv("HOSTNAME"));
         return result;
     }
 }
