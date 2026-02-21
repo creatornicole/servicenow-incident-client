@@ -215,6 +215,12 @@ kubernetesprod:
     - kubectl cluster-info
     - kubectl get nodes
     - kubectl apply -f kubernetes/namespace.yaml
+    # Alles in einem Rutsch erstellen
+    - kubectl create secret generic sn
+        --from-literal=SN_INSTANCE="$MAX_SN_INSTANCE" 
+        --from-literal=SN_USER="$MAX_SN_USERNAME" 
+        --from-literal=SN_PASS="$MAX_SN_SECRET" 
+        -n itsm --dry-run=client -o yaml | kubectl apply -f -
 
     - kubectl apply -f kubernetes/configmap.yaml -n itsm
     - kubectl apply -f kubernetes/itsm_service.yaml -n itsm
