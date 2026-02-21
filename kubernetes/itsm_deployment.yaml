@@ -17,6 +17,21 @@ spec:
           name: itsm
           imagePullPolicy: Always
           env:
+            - name: SN_INSTANCE
+              valueFrom:
+                secretKeyRef:
+                  name: sn
+                  key: SN_INSTANCE
+            - name: SN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: sn
+                  key: SN_USER
+            - name: SN_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: sn
+                  key: SN_PASS
             - name: POD_NAME
               valueFrom:
                 fieldRef:
