@@ -9,8 +9,7 @@ spec:
   selector:
     app: itsm
   ports:
-    - name: https
+    - name: http
       targetPort: 8000
-      port: 443
-      protocol: TCP
+      port: 80
   type: LoadBalancer
