@@ -105,7 +105,6 @@ docker_multiarch:
       .
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "development"'
 
 
 integration_test_job:
@@ -193,7 +192,6 @@ azure_job:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       when: never
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_BRANCH == "development"'
 
 kubernetesprod:
   stage: production
@@ -203,9 +201,7 @@ kubernetesprod:
   needs:
     - docker_multiarch
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
-    - if: '$CI_COMMIT_BRANCH == "development"'
+    - if: '$CI_COMMIT_BRANCH == "production"'
       when: manual
   script:
     - mkdir -p /root/.kube
