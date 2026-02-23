@@ -5,23 +5,17 @@ import { b64encode } from 'k6/encoding';
 
 /**
  * Integration Tests
+ *
+ * AAA Pattern: Arrange (setup test scenario), Act (call method unter test), Assert (verify result)
  */
 
-/**
- * IMPORTANT: never hardcode production/staging IPs into the repository!
- * use environment variable instead; in CI/CD pipelines, you can set REMOTE_IP
- * fallback to localhost for local testing if REMOTE_IP is not set
- */
-
-// determine host
-// CI=true means: remote test in Gitlab -> Auth needed
+// determine host; CI=true means: remote test in Gitlab -> Auth needed
 const isCI = __ENV.CI === 'true';
 
 // fallback host: use REMOTE_IP if present, else localhost
 const remoteip = __ENV.REMOTE_IP || '127.0.0.1:8080';
 const base_url = `http://${remoteip}/api/incidents`;
 
-// credentials
 const username = __ENV.SN_USER;
 const password = __ENV.SN_PASS;
 
@@ -39,7 +33,7 @@ console.log(`Running k6 integration test against: ${base_url} | CI=${isCI} | aut
  * Build request params dynamically
  */
 function buildParams() {
-    let headers = {
+    const headers = {
         'Content-Type': 'application/json',
     };
 
@@ -50,21 +44,21 @@ function buildParams() {
     return { headers };
 }
 
-let failedTestCases = new Counter('failedTestCases');
+const failedTestCases = new Counter('failedTestCases');
 
 // k6 test configuration
-export let options = {
+export const options = {
     thresholds: {
-        // test fails if at least one test case failed
-        failedTestCases: [{ threshold: 'count==0' }],
+        failedTestCases: ['count==0'],
+        http_req_failed: ['rate==0'],
     },
     iterations: 1, // test each function one time
 }
 
 // assert-like check (= verify) that counts failures
-let check = function (obj, conditionArray, tags) {
+const check = function (obj, conditionArray, tags) {
     // result is `false` if any check fails
-    let result = loadTestingCheck(obj, conditionArray, tags || {});
+    const result = loadTestingCheck(obj, conditionArray, tags || {});
     failedTestCases.add(result ? 0 : 1);
     return result;
 }
@@ -76,39 +70,14 @@ let check = function (obj, conditionArray, tags) {
  * @param json_payload json containing short_description and description for the incident
  */
 function createAndDeleteIncidentTest(json_payload) {
-    // CREATE
     const params = buildParams();
-    // act: create the incident
-    let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
-    // assert: check that creation succeeded
-    //console.log("CREATE:", createRes.status, createRes.body);
-    check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
 
-    const incident = createRes.json();
+    const incident = createIncident(json_payload, params);
+    if (!incident) return;
 
-    // assert: check that incident has expected properties
-    check(incident, {
-        "incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
-        "incident has number": (i) => i.hasOwnProperty("number"),
-        "short_description matches payload": (i) => i.short_description === json_payload.short_description,
-        "description matches payload": (i) => i.description === json_payload.description
-    });
+    deleteIncident(incident, params);
 
-    // DELETE
-    let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
-    // assert: check that deletion succeeded
-    check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
-    sleep(1);
-
-    // VERIFY DELETION
-    let getRes = http.get(`${base_url}?number=${incident.number}`, params);
-    check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
-    sleep(1);
-
-    const incidents = getRes.json();
-    //testausgabe
-    //console.log("Verify Body:", getRes.body);
-    check(incidents.length, { "incident no longer exists": (len) => len === 0 });
+    verifyIncidentDeleted(incident, params);
 }
 
 /**
@@ -117,26 +86,24 @@ function createAndDeleteIncidentTest(json_payload) {
  */
 function getAllIncidentsTest() {
     const params = buildParams();
-    let res = http.get(`${base_url}`, params);
-    check(res.status, { "GET all incident returned 200": (s) => s === 200 });
+    const res = http.get(`${base_url}`, params);
+    if (!assertStatus(res, "GET all incident returned 200")) return;
 
-    const incidents = res.json();
+    const incidents = safeJson(res, "GET ALL");
+    if (!incidents) return;
+
     check(incidents, { "response is an array": (arr) => Array.isArray(arr) });
 
     // check sample content if array not empty
     if (incidents.length === 0) {
         console.log("No incidents returned by the API.");
     } else  {
-        check(incidents[0], {
-            "first incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
-            "first incident has number": (i) => i.hasOwnProperty("number"),
-            "first incident has short_description": (i) => i.hasOwnProperty("short_description")
-        });
+        checkIncidentFields(incidents[0]);
     }
 }
 
 /**
- * calls test methods
+ * Calls test methods
  */
 export default function () {
     const json_payload = {
@@ -146,4 +113,89 @@ export default function () {
 
     createAndDeleteIncidentTest(json_payload);
     getAllIncidentsTest()
+}
+
+// --- HELPER FUNCTIONS ---
+
+function createIncident(json_payload, params) {
+    const res = http.post(`${base_url}`, JSON.stringify(json_payload), params);
+    if (!assertStatus(res, "incident creation returned 200")) return;
+
+    const incident = safeJson(res, "CREATE");
+    if (!incident) return null;
+
+    check(incident, {
+        "incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
+        "incident has number": (i) => i.hasOwnProperty("number"),
+        "short_description matches payload": (i) => i.short_description === json_payload.short_description,
+        "description matches payload": (i) => i.description === json_payload.description
+    });
+
+    return incident;
+}
+
+function deleteIncident(incident, params) {
+    const res = http.del(`${base_url}?number=${incident.number}`, null, params);
+    if (!assertStatus(res, "incident deleted successfully")) return;
+    sleep(1);
+}
+
+function verifyIncidentDeleted(incident, params) {
+    const res = http.get(`${base_url}?number=${incident.number}`, params);
+    if (!assertStatus(res, "GET after deletion returned 200")) return;
+    sleep(1);
+
+    const incidents = safeJson(res, "VERIFY DELETE");
+    if (!incidents) return;
+
+    check(incidents.length, { "incident no longer exists": (len) => len === 0 });
+}
+
+function checkIncidentFields(incident) {
+    check(incident, {
+        "first incident has sys_id": (i) => i.hasOwnProperty("sys_id"),
+        "first incident has number": (i) => i.hasOwnProperty("number"),
+        "first incident has short_description": (i) => i.hasOwnProperty("short_description")
+    });
+}
+
+/**
+ * Safe JSON parser that prevents k6 crash on failed requests
+ *
+ * @param res
+ * @param stepName
+ * @returns {*|null}
+ */
+function safeJson(res, stepName) {
+    if (!res || res.error || res.status !== 200) {
+        console.error(`${stepName} failed`, {
+            status: res && res.status,
+            error: res && res.error,
+        });
+
+        failedTestCases.add(1);
+        return null;
+    }
+    return res.json();
+}
+
+/**
+ * Asserts HTTP status
+ *
+ * @param res
+ * @param msg
+ * @returns {*}
+ */
+function assertStatus(res, msg) {
+    const success = check(res, { [msg]: (r) => r?.status === 200 });
+
+    if (!success) {
+        console.error(`Assertion failed: ${msg}`, {
+            status: res?.status,
+            body: res?.body?.slice(0, 200)
+        });
+        failedTestCases.add(1);
+    }
+
+    return success;
 }
