@@ -90,11 +90,7 @@ public enum IncidentState {
         return validStates.toString();
     }
 
-
-
-
     // ===== Getters and Setters =====
-
     public int getId() {
         return id;
     }
