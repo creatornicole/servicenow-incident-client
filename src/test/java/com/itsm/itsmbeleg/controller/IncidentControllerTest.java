@@ -21,7 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * Unit tests for {@link IncidentController}
  *
  * <p>
- *     This test class verifies the behavior of the IncidentController's {@code getIncidents} method under different
+ *     This test class verifies the behavior of the IncidentController's methods under different
  *     input scenarios using mocked dependencies (IncidentService).
  * </p>
  * <p>
@@ -46,123 +46,104 @@ class IncidentControllerTest {
 
     @Mock
     private IncidentService incidentService;
-
     @InjectMocks
     private IncidentController incidentController;
 
-    /**
-     * Test case 1: No request parameters provided
-     * Expected behavior: Calls getAllIncidents()
-     */
     @Test
     void getIncidents_noParams_callsGetAllIncidents() {
-        // Act (call the method under test)
         incidentController.getIncidents(null, null, null, null, false);
 
-        // Assert (verify the result)
         verify(incidentService).getAllIncidents();
         verifyNoMoreInteractions(incidentService);
     }
 
-    /**
-     * Test case 2: Only state parameter provided
-     * Expected behavior: Calls getIncidentsByState() with the given state
-     */
     @Test
     void getIncidents_withState_callsGetIncidentsByState() {
         String state = "new";
 
-        // Act (call the method under test)
         incidentController.getIncidents(null, state, null, null, false);
 
-        // Assert (verify the result)
         verify(incidentService).getIncidentsByState(state);
         verifyNoMoreInteractions(incidentService);
     }
 
-    /**
-     * Test case 3: dateRange flag true, no from/to provided
-     * Expected behavior: Calls getIncidentsByDateRange() with default start (yesterday 00:00) and end (now)
-     */
     @Test
-    void getIncidents_dateRangeTrueAndNoFromTo_usesDefaults() {
+    void getIncidents_dateRangeTrueAndNoFromTo_usesDefaults_callsIncidentsByDateRange() {
         boolean dateRange = true;
         // capture the current time to validate that the computed 'end' is 'now' or later
         LocalDateTime beforeCall = LocalDateTime.now();
 
-        // Act (call the method under test)
         incidentController.getIncidents(null, null, null, null, dateRange);
 
-        // Assert (verify the result)
-        // to capture the arguments passed to the service method
+        // ArgumentCaptor allows to inspect what values the controller passed to the service
         ArgumentCaptor<LocalDateTime> startCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
         ArgumentCaptor<LocalDateTime> endCaptor = ArgumentCaptor.forClass(LocalDateTime.class);
 
-        // verify that the controller calls the correct service method with the captured arguments
+        // verify the controller calls getIncidentByDateRange and capture the arguments
         verify(incidentService).getIncidentsByDateRange(startCaptor.capture(), endCaptor.capture());
 
+        // extract the captured start and end dates
         LocalDateTime start = startCaptor.getValue();
         LocalDateTime end = endCaptor.getValue();
 
+        // define expected default start: yesterday at 00:00
         LocalDateTime expectedStart = LocalDate.now().minusDays(1).atStartOfDay();
 
-        // verify default start: yesterday at 00:00
-        assertEquals(expectedStart, start,
-                "Default start should be yesterday 00:00");
-        // verify default end: current time (or at least after beforeCall)
+        // verify that the controller computed the correct default start date
+        assertEquals(expectedStart, start, "Default start should be yesterday 00:00");
+
+        // verify that the controller computed the correct default end date (now or later)
         assertTrue(end.isAfter(beforeCall) || end.isEqual(beforeCall),
                 "Default end should be now or later");
+
         verifyNoMoreInteractions(incidentService);
     }
 
-    /**
-     * Test case 4: number + state provided
-     * Expected behavior: number has priority -> calls getIncidentByNumber()
-     */
     @Test
-    void getIncidents_numberAndState_numberHasPriority() {
+    void getIncidents_numberAndState_numberHasPriority_callsIncidentByNumber() {
         String number = "INC0012345";
         String state = "new";
 
-        // Act (call the method under test)
         incidentController.getIncidents(number, state, null, null, false);
 
-        // Assert (verify the result)
         verify(incidentService).getIncidentByNumber(number);
         verify(incidentService, never()).getIncidentsByState(anyString());
         verifyNoMoreInteractions(incidentService);
     }
 
     @Test
-    void create_Incident_Happy_and_ExceptionPath_NullInput() {
+    void createIncident_nullInput_throwsException() {
+        assertThrows(NullPointerException.class, () -> incidentController.createIncident(null));
+        verifyNoInteractions(incidentService);
+    }
+
+    @Test
+    void createIncident_validInput_callsService() {
         IncidentRequestDto dto  = new IncidentRequestDto();
         dto.setDescription("Test ShortDescription");
         dto.setShortDescription("Test Description");
 
-        //ExceptionPath
-        assertThrows(NullPointerException.class, () -> {
-            incidentController.createIncident(null);
-        });
-
-        //HappyPath
         incidentController.createIncident(dto);
+
         verify(incidentService).createIncident(dto);
         verifyNoMoreInteractions(incidentService);
     }
 
     @Test
-    void update_Incident_Happy_and_ExceptionPath_NullInput()
-    {
+    void updateIncident_nullInput_doesNotCallService() {
+        incidentController.updateIncident(null, null);
+        verifyNoInteractions(incidentService);
+    }
+
+    @Test
+    void updateIncident_validInput_callsService() {
         String number = "INC9912345";
         IncidentRequestDto dto  = new IncidentRequestDto();
         dto.setShortDescription("Test ShortDescription");
 
-        //ExceptionPath Nullinput
-        incidentController.updateIncident(null, null);
-        verifyNoInteractions(incidentService);
-
-        //HappyPath
         incidentController.updateIncident(number, dto);
+
         verify(incidentService).updateIncident(number, dto);
+        verifyNoMoreInteractions(incidentService);
     }
 }
