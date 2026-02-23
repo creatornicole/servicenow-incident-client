@@ -55,8 +55,8 @@ let failedTestCases = new Counter('failedTestCases');
 // k6 test configuration
 export let options = {
     thresholds: {
-        // test fails if at least one test case failed
-        failedTestCases: [{ threshold: 'count==0' }],
+        failedTestCases: ['count==0'],
+        http_req_failed: ['rate==0'],
     },
     iterations: 1, // test each function one time
 }
@@ -67,6 +67,20 @@ let check = function (obj, conditionArray, tags) {
     let result = loadTestingCheck(obj, conditionArray, tags || {});
     failedTestCases.add(result ? 0 : 1);
     return result;
+}
+
+// safe JSON parser that prevents k6 crash on failed requests
+function safeJson(res, stepName) {
+    if (!res || res.error || res.status !== 200) {
+        console.error(`${stepName} failed`, {
+            status: res && res.status,
+            error: res && res.error,
+        });
+
+        failedTestCases.add(1);
+        return null;
+    }
+    return res.json();
 }
 
 /**
@@ -81,10 +95,14 @@ function createAndDeleteIncidentTest(json_payload) {
     // act: create the incident
     let createRes = http.post(`${base_url}`, JSON.stringify(json_payload), params);
     // assert: check that creation succeeded
-    //console.log("CREATE:", createRes.status, createRes.body);
-    check(createRes.status, { "incident creation returned 200": (s) => s === 200 });
+    if (!check(createRes, {
+        "incident creation returned 200": (r) => r && r.status === 200
+    })) {
+        return;
+    }
 
-    const incident = createRes.json();
+    const incident = safeJson(createRes, "CREATE");
+    if (!incident) return;
 
     // assert: check that incident has expected properties
     check(incident, {
@@ -95,19 +113,28 @@ function createAndDeleteIncidentTest(json_payload) {
     });
 
     // DELETE
+    // act: delete the incident
     let delRes = http.del(`${base_url}?number=${incident.number}`, null, params);
     // assert: check that deletion succeeded
-    check(delRes.status, { "incident deleted successfully": (s) => s === 200 });
+    if (!check(delRes, {
+        "incident deleted successfully": (r) => r && r.status === 200
+    })) {
+        return;
+    }
     sleep(1);
 
     // VERIFY DELETION
     let getRes = http.get(`${base_url}?number=${incident.number}`, params);
-    check(getRes.status, { "GET after deletion returned 200": (s) => s === 200 });
+    if (!check(getRes, {
+        "GET after deletion returned 200": (r) => r && r.status === 200
+    })) {
+        return;
+    }
     sleep(1);
 
-    const incidents = getRes.json();
-    //testausgabe
-    //console.log("Verify Body:", getRes.body);
+    const incidents = safeJson(getRes, "VERIFY DELETE");
+    if (!incidents) return;
+
     check(incidents.length, { "incident no longer exists": (len) => len === 0 });
 }
 
@@ -118,9 +145,15 @@ function createAndDeleteIncidentTest(json_payload) {
 function getAllIncidentsTest() {
     const params = buildParams();
     let res = http.get(`${base_url}`, params);
-    check(res.status, { "GET all incident returned 200": (s) => s === 200 });
+    if (!check(res, {
+        "GET all incident returned 200": (r) => r && r.status === 200
+    })) {
+        return;
+    }
 
-    const incidents = res.json();
+    const incidents = safeJson(res, "GET ALL");
+    if (!incidents) return;
+
     check(incidents, { "response is an array": (arr) => Array.isArray(arr) });
 
     // check sample content if array not empty

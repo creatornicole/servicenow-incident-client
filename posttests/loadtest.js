@@ -29,7 +29,8 @@ export let options = {
     gracefulStop: '60s',       // forced stop time (max time to let VUs finish)
 
     thresholds: {
-        http_req_duration: httpThreshold // dynamically set based on environment
+        http_req_duration: httpThreshold, // dynamically set based on environment
+        http_req_failed: ['rate==0'],
     }
 };
 
@@ -38,7 +39,8 @@ export let options = {
  */
 export default function () {
     // make a GET request to the "list of all incidents" API endpoint (as per assignment)
-    var res = http.get(`http://${remoteip}/api/incidents`);
+    let res = http.get(`http://${remoteip}/api/incidents`);
+
     // log response time of request to the console
     console.log('Response time was ' + String(res.timings.duration) + ' ms');
     // optional: pause for 1 second to simulate realistic user behavior (remember to factor that into the final result)
